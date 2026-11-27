@@ -86,8 +86,8 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
   // MODAL: ESCOLHER WHATSAPP NORMAL OU BUSINESS
   // ══════════════════════════════════════════════════════════════
   const WPP_ALVOS = {
-    fatura: { numero: '5548988710567', mensagem: 'Solicito fatura',          titulo: 'Enviar solicitação de fatura por qual WhatsApp?' },
-    visita: { numero: '5548988283770', mensagem: 'Solicito visita técnica',  titulo: 'Enviar solicitação de visita por qual WhatsApp?' }
+    fatura: { numero: '5551989331894', mensagem: 'Solicito fatura',          titulo: 'Enviar solicitação de fatura por qual WhatsApp?' },
+    visita: { numero: '5548984700750', mensagem: 'Solicito visita técnica',  titulo: 'Enviar solicitação de visita por qual WhatsApp?' }
   };
   let wppAlvoAtual = null;
 
