@@ -420,32 +420,47 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
   }
 
   // ══════════════════════════════════════════════════════════════
-  // PROMOÇÃO BLACK FRIDAY 1 — combo de preço fechado.
+  // OFERTA NATAL — combos de preço fechado.
   // Vale só para cidades cujo GRUPO (aba CIDADES) esteja em `grupos`.
-  // Banda 600MB + Pós 60GB = R$ 99,90 (entra na Receita e no Valor do Plano).
+  // O valor do combo entra na Receita e no Valor do Plano.
+  // Para criar outro combo, basta incluir uma linha aqui e um botão no index.html.
   // ══════════════════════════════════════════════════════════════
-  const PROMO_BF1 = { id: 'BF1', nome: 'BLACK FRIDAY 1', grupos: ['MD', 'MD2'], banda: '600MB', pos: '60GB', valor: 99.90 };
+  const PROMOS_NATAL = [
+    { id: 'N60',  nome: 'NATAL 60GB',  grupos: ['MD', 'MD2'], banda: '600MB', pos: '60GB',  valor: 99.90,  btn: 'btn-natal-60'  },
+    { id: 'N100', nome: 'NATAL 100GB', grupos: ['MD', 'MD2'], banda: '600MB', pos: '100GB', valor: 109.90, btn: 'btn-natal-100' }
+  ];
 
-  // Mostra/esconde o botão conforme o grupo da cidade e desliga a promoção
-  // se ela deixou de valer. Retorna true quando a promoção está ativa.
-  function sincronizarPromoBF1(grupo, banda, pos) {
+  function nomePromo(id) {
+    const p = PROMOS_NATAL.find(x => x.id === id);
+    return p ? p.nome : '';
+  }
+
+  // Mostra/esconde a linha de promoções conforme o grupo da cidade, desliga a
+  // promoção se ela deixou de valer e retorna a promoção ativa (ou null).
+  function sincronizarPromoNatal(grupo, banda, pos) {
     const input = document.getElementById('plano_promo');
-    const row   = document.getElementById('row-bf1');
-    const btn   = document.getElementById('btn-bf1');
-    const disponivel = !!grupo && PROMO_BF1.grupos.includes(grupo);
-    if (row) row.style.display = disponivel ? '' : 'none';
-    let ativa = !!input && input.value === PROMO_BF1.id;
-    if (ativa && !(disponivel && banda === normalizar(PROMO_BF1.banda) && pos === normalizar(PROMO_BF1.pos))) {
-      input.value = '';
-      ativa = false;
-    }
-    if (btn) btn.classList.toggle('ativo', ativa);
+    const row   = document.getElementById('row-promo-natal');
+    const g = String(grupo || '').replace(/[\s\-_]/g, '');
+    let ativa = null;
+    PROMOS_NATAL.forEach(p => {
+      const disponivel = !!g && p.grupos.includes(g);
+      const btn = document.getElementById(p.btn);
+      if (btn) btn.style.display = disponivel ? '' : 'none';
+      const valendo = disponivel && !!input && input.value === p.id
+        && banda === normalizar(p.banda) && pos === normalizar(p.pos);
+      if (valendo) ativa = p;
+      if (btn) btn.classList.toggle('ativo', valendo);
+    });
+    if (input && input.value && !ativa) input.value = '';
+    if (row) row.style.display = (g && PROMOS_NATAL.some(p => p.grupos.includes(g))) ? '' : 'none';
     return ativa;
   }
 
-  function selecionarPromoBF1() {
+  function selecionarPromoNatal(id) {
+    const promo = PROMOS_NATAL.find(x => x.id === id);
     const input = document.getElementById('plano_promo');
-    const ativando = input.value !== PROMO_BF1.id;
+    if (!promo || !input) return;
+    const ativando = input.value !== promo.id;
     const marcar = (pillsId, valor) => {
       document.getElementById(pillsId).querySelectorAll('.pill-btn').forEach(b => {
         b.classList.toggle('ativo', !!valor && b.textContent.replace(/\s/g, '') === valor);
@@ -454,11 +469,11 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     document.getElementById('plano_controle').value = '';
     marcar('pills-controle', '');
     if (ativando) {
-      document.getElementById('plano_banda').value = PROMO_BF1.banda;
-      document.getElementById('plano_pos').value   = PROMO_BF1.pos;
-      input.value = PROMO_BF1.id;
-      marcar('pills-banda', PROMO_BF1.banda);
-      marcar('pills-pos',   PROMO_BF1.pos);
+      document.getElementById('plano_banda').value = promo.banda;
+      document.getElementById('plano_pos').value   = promo.pos;
+      input.value = promo.id;
+      marcar('pills-banda', promo.banda);
+      marcar('pills-pos',   promo.pos);
     } else {
       document.getElementById('plano_banda').value = '';
       document.getElementById('plano_pos').value   = '';
@@ -507,8 +522,8 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
 
     const statusEl = document.getElementById('preco-status');
 
-    // Promoção BLACK FRIDAY 1: mostra/esconde o botão e confere se ainda vale.
-    const bf1 = sincronizarPromoBF1(getGrupoCidade(cidade), banda, pos);
+    // Oferta Natal: mostra/esconde os botões e confere se a promoção ainda vale.
+    const bf1 = sincronizarPromoNatal(getGrupoCidade(cidade), banda, pos);
 
     const temProduto = banda || controle || pos || tv || fixo;
     if (!temProduto || !cidade) {
@@ -541,8 +556,8 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
       else algumFaltando = true;
     };
 
-    // ── PROMO BLACK FRIDAY 1 ── substitui o preço de Banda 600MB + Pós 60GB.
-    if (bf1) somar('BLACK FRIDAY 1 (Banda 600MB + Pós 60GB)', PROMO_BF1.valor);
+    // ── OFERTA NATAL ── substitui o preço de Banda + Pós pelo valor fechado do combo.
+    if (bf1) somar(`${bf1.nome} (Banda ${bf1.banda} + Pós ${bf1.pos})`, bf1.valor);
 
     // ── BANDA LARGA ──
     // TV sozinho não desconta a banda; só desconta se tiver Controle/Pós junto.
@@ -755,7 +770,7 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     const valor = document.getElementById(campoId).value;
     if (!valor) return;
     document.getElementById(pillsId).querySelectorAll('.pill-btn').forEach(b => {
-      if (normalizar(b.textContent) === normalizar(valor)) b.classList.add('ativo');
+      if (b.textContent.replace(/\s/g,'').toUpperCase() === normalizar(valor).replace(/\s/g,'')) b.classList.add('ativo');
     });
   }
 
@@ -1102,8 +1117,8 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     const servicosLinhas = servicosAtivos.length
       ? servicosAtivos.map(s => `${s.label}: ${s.val}`).join('\n') : '—';
 
-    // Promoção BLACK FRIDAY 1: só aparece no texto copiado (não vai ao Sheets).
-    const promoBfLine = vl('plano_promo') ? '\n🔥 Promoção: BLACK FRIDAY 1' : '';
+    // Oferta Natal: só aparece no texto copiado (não vai ao Sheets).
+    const promoBfLine = vl('plano_promo') ? '\n🎄 Promoção: ' + nomePromo(vl('plano_promo')) : '';
 
     const checkinLine = checkinCoords ? `\n📍 Check-in: https://www.google.com/maps?q=${checkinCoords.lat},${checkinCoords.lng}` : '';
     const portabLine  = fichaAtual.portabilidade ? `\nPortabilidade: ${fichaAtual.portabilidade}` : '';
@@ -1251,7 +1266,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     document.getElementById('hp-sim').className = 'hp-btn';
     document.getElementById('hp-nao').className = 'hp-btn';
     camposAutoPreenchidos.clear();
-    sincronizarPromoBF1(null, '', '');
+    sincronizarPromoNatal(null, '', '');
     detalhePreco = [];
     fichaAtual = null; checkinCoords = null;
     atualizarProgresso();
@@ -3033,6 +3048,7 @@ function renderDashboardFaltasAdiantamentos() {
       el.classList.toggle('ativo', step === n);
       el.classList.toggle('concluido', step < n);
     });
+    if (n === 3) buscarPreco();   // garante que a promoção Oferta Natal apareça ao entrar no Plano
     if (n === TOTAL_ETAPAS) renderResumoRevisao();
     window.scrollTo({top:0, behavior:'smooth'});
   }
@@ -3103,7 +3119,7 @@ function renderDashboardFaltasAdiantamentos() {
       </div>`;
 
     const servicos = [
-      ['🔥 Promoção',    vl('plano_promo') ? 'BLACK FRIDAY 1' : ''],
+      ['🎄 Promoção',    nomePromo(vl('plano_promo'))],
       ['🌐 Banda Larga', vl('plano_banda')],
       ['🔀 Mesh',        vl('plano_mesh') ? vl('plano_mesh') + ' UN' : ''],
       ['📱 Controle',    vl('plano_controle')],
