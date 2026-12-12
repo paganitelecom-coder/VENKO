@@ -336,13 +336,14 @@
       justify-content: center;
     }
 
-    /* ── Telefones: botões de sinalização WhatsApp / SMS ── */
-    .tel-linha { display: flex; gap: 6px; align-items: center; }
-    .tel-linha .input-wrap { flex: 1; min-width: 0; }
+    /* ── Telefones: campo na linha toda; botões de sinalização
+         WhatsApp / SMS ficam ABAIXO do campo, lado a lado ── */
+    .tel-linha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tel-linha .input-wrap { flex: 1 1 100%; min-width: 0; }
     .tel-flag {
-      flex: 0 0 auto; height: 40px; padding: 0 9px; border-radius: 8px;
+      flex: 1 1 calc(50% - 3px); height: 40px; padding: 0 9px; border-radius: 8px;
       border: 1.5px solid var(--border); background: var(--white); color: var(--muted);
-      font-size: .68rem; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap;
+      font-size: .75rem; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap;
     }
     .tel-flag.ativo { background: #dcfce7; border-color: #16a34a; color: #166534; }
 
