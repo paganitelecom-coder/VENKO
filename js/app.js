@@ -774,6 +774,15 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     });
   }
 
+  // Reabrindo uma ficha: devolve a Oferta Natal (nome salvo na coluna PROMOCAO).
+  function restaurarPromoDaFicha(f) {
+    const input = document.getElementById('plano_promo');
+    if (!input) return;
+    const nome = String(f.promocao || '').trim().toUpperCase();
+    const p = PROMOS_NATAL.find(x => x.nome === nome);
+    input.value = p ? p.id : '';
+  }
+
   function restaurarMesh() {
     const valor = document.getElementById('plano_mesh').value;
     if (!valor) return;
@@ -1092,6 +1101,17 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
       data_edicao: modoEdicao ? (new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})) : (fichaEditOriginal?.data_edicao || ''),
       editado_por: modoEdicao ? up(session.name) : (fichaEditOriginal?.editado_por || ''),
       periodo: up(vl('periodo')), obs: up(vl('obs')),
+      // ── Campos novos (colunas no FIM da aba Fichas — ver COLUNAS_FICHA no Code.gs) ──
+      promocao: nomePromo(vl('plano_promo')),
+      tel1_whatsapp: vl('celular') ? (vl('tel1_whatsapp') === 'SIM' ? 'SIM' : 'NÃO') : '',
+      tel1_sms:      vl('celular') ? (vl('tel1_sms') === 'SIM' ? 'SIM' : 'NÃO') : '',
+      tel2_whatsapp: vl('sms') ? (vl('tel2_whatsapp') === 'SIM' ? 'SIM' : 'NÃO') : '',
+      tel2_sms:      vl('sms') ? (vl('tel2_sms') === 'SIM' ? 'SIM' : 'NÃO') : '',
+      ck_dados_conferidos: up(vl('ck_dados_conferidos')),
+      ck_tel_testado:      up(vl('ck_tel_testado')),
+      ck_email_testado:    up(vl('ck_email_testado')),
+      tecnico_nome: up(vl('tecnico_nome')),
+      tecnico_tel:  vl('tecnico_tel'),
       checkin_lat: checkinCoords?.lat || '',
       checkin_lng: checkinCoords?.lng || '',
       checkin_url: checkinCoords ? `https://www.google.com/maps?q=${checkinCoords.lat},${checkinCoords.lng}` : ''
@@ -1122,7 +1142,9 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
 
     const checkinLine = checkinCoords ? `\n📍 Check-in: https://www.google.com/maps?q=${checkinCoords.lat},${checkinCoords.lng}` : '';
     const portabLine  = fichaAtual.portabilidade ? `\nPortabilidade: ${fichaAtual.portabilidade}` : '';
-    const smsLine      = fichaAtual.sms ? `\nSMS: ${fichaAtual.sms}` : '';
+    const flagsTxt = (w, sm) => { const l = []; if (w === 'SIM') l.push('WhatsApp'); if (sm === 'SIM') l.push('SMS'); return l.length ? ' (' + l.join(' + ') + ')' : ''; };
+    const smsLine      = fichaAtual.sms ? `\nTel. de Contato 2: ${fichaAtual.sms}${flagsTxt(fichaAtual.tel2_whatsapp, fichaAtual.tel2_sms)}` : '';
+    const tecLine      = (fichaAtual.tecnico_nome || fichaAtual.tecnico_tel) ? `\nRecebe o tecnico: ${[fichaAtual.tecnico_nome, fichaAtual.tecnico_tel].filter(Boolean).join(' - ')}` : '';
     // CNPJ só aparece no texto quando preenchido — a maioria das
     // fichas é pessoa física e não deve carregar uma linha vazia.
     const cnpjLine     = fichaAtual.cnpj ? `\nCNPJ: ${fichaAtual.cnpj}` : '';
@@ -1137,7 +1159,7 @@ Nome: ${fichaAtual.nome}
 CPF: ${fichaAtual.cpf}${cnpjLine}
 Data de Nascimento: ${fichaAtual.nascimento}
 Nome da Mae: ${fichaAtual.mae}
-WhatsApp: ${fichaAtual.celular}${smsLine}
+Tel. de Contato: ${fichaAtual.celular}${flagsTxt(fichaAtual.tel1_whatsapp, fichaAtual.tel1_sms)}${smsLine}
 E-mail: ${fichaAtual.email}
 
 ENDERECO DE INSTALACAO
@@ -1146,7 +1168,7 @@ Numero: ${fichaAtual.numero}
 Complemento: ${fichaAtual.complemento}
 Bairro: ${fichaAtual.bairro}
 Cidade: ${fichaAtual.cidade}
-CEP: ${fichaAtual.cep}${checkinLine}
+CEP: ${fichaAtual.cep}${tecLine}${checkinLine}
 
 PLANO CONTRATADO
 ${servicosLinhas}${promoBfLine}${portabLine}
@@ -1273,6 +1295,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     irParaEtapa(1);
     if (typeof window.limparRascunho === 'function') window.limparRascunho();
     if (typeof window.atualizarBarraPlano === 'function') window.atualizarBarraPlano();
+    if (typeof window.atualizarChecklistUI === 'function') window.atualizarChecklistUI();
     window.scrollTo({top:0, behavior:'smooth'});
   }
 
@@ -1443,6 +1466,11 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     // (que é a data/hora do cadastro). Antes a ordem dependia da ordem
     // em que as fichas foram parar no aparelho e podia ficar embaralhada.
     const rows = lista.slice().sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)).map((f, i) => {
+      const ckVals = [f.ck_dados_conferidos, f.ck_tel_testado, f.ck_email_testado];
+      const ckRespondido = ckVals.some(Boolean) || f.tecnico_nome || f.tecnico_tel;
+      const ckNao = ckVals.filter(v => v === 'NÃO').length;
+      const ckCell = !ckRespondido ? '<span style="color:#c0c8d0">—</span>'
+        : `<button class="btn-regerar" onclick="abrirDetalheChecklist(${f.id})" title="Ver checklist">${ckNao ? '⚠️ ' + ckNao + ' NÃO' : '✅ OK'}</button>`;
       const localCell = f.checkin_url ? `<a href="${f.checkin_url}" target="_blank">📍 Ver</a>` : '<span style="color:#c0c8d0">—</span>';
       const movelCell = [
         f.plano_controle ? '<span style="color:#1d4ed8">C:</span> '+f.plano_controle : '',
@@ -1465,7 +1493,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
         <td>${lista.length - i}</td>
         <td class="td-nome">${f.nome}</td>
         ${isAdmin ? `<td>${f.vendedor||'—'}</td>` : ''}
-        <td>${f.celular}</td>
+        <td>${f.celular}${f.tel1_whatsapp === 'SIM' ? ' 💬' : ''}${f.tel1_sms === 'SIM' ? ' ✉️' : ''}</td>
         <td>${f.cidade}</td>
         <td class="td-plano">${f.plano_banda||'—'}${f.plano_mesh ? ' + Mesh '+f.plano_mesh : ''}</td>
         <td class="td-plano">${movelCell}</td>
@@ -1479,6 +1507,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
           : ([f.data_instalacao, f.periodo].filter(Boolean).join(' • ') || '—')}</td>
         <td>${statusCell}</td>
         <td class="td-local">${localCell}</td>
+        ${isAdmin ? `<td>${ckCell}</td>` : ''}
         <td>${f.data_cadastro}</td>
         <td style="white-space:nowrap">
           ${isAdmin
@@ -1493,9 +1522,9 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     wrap.innerHTML = `<div class="tabela-wrap"><table>
       <thead><tr>
         <th>#</th><th>Nome</th>${isAdmin ? '<th>Vendedor</th>' : ''}
-        <th>Celular</th><th>Cidade</th><th>🌐 Banda</th><th>📱 Móvel</th>
+        <th>Tel. Contato</th><th>Cidade</th><th>🌐 Banda</th><th>📱 Móvel</th>
         <th>📺 TV</th><th>Valor</th><th>Instalação</th>
-        <th>Status</th><th>Local</th><th>Data</th><th></th>
+        <th>Status</th><th>Local</th>${isAdmin ? '<th>Checklist</th>' : ''}<th>Data</th><th></th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
@@ -1651,6 +1680,34 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     }
   }
 
+  // Detalhe do checklist de uma ficha (admin): respostas, quem recebe o técnico e Whats/SMS dos telefones.
+  function abrirDetalheChecklist(id) {
+    const f = fichas.find(x => String(x.id) === String(id));
+    if (!f) return;
+    let ov = document.getElementById('modal-ck-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-ck-overlay';
+      ov.className = 'modal-wpp-overlay';
+      ov.onclick = () => ov.classList.remove('show');
+      document.body.appendChild(ov);
+    }
+    const resp = v => v === 'SIM' ? '✅ SIM' : v === 'NÃO' ? '⚠️ NÃO' : '—';
+    const flags = (w, sm) => [w === 'SIM' ? '💬 WhatsApp' : '', sm === 'SIM' ? '✉️ SMS' : ''].filter(Boolean).join(' · ') || 'nenhum marcado';
+    const linha = (r, v) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:.8rem;padding:6px 0;border-bottom:1px dashed #e5e5e5;text-align:left;"><span>${r}</span><strong style="text-align:right;">${v}</strong></div>`;
+    ov.innerHTML = `<div class="modal-wpp" onclick="event.stopPropagation()">
+      <h3>Checklist — ${agEsc(f.nome || '—')}</h3>
+      ${linha('Conferiu nome, CPF e telefone?', resp(f.ck_dados_conferidos))}
+      ${linha('Telefone recebe SMS e ligação (testou)?', resp(f.ck_tel_testado))}
+      ${linha('E-mail válido (testou)?', resp(f.ck_email_testado))}
+      ${linha('Recebe o técnico', agEsc([f.tecnico_nome, f.tecnico_tel].filter(Boolean).join(' — ') || '—'))}
+      ${linha('Tel. de Contato ' + agEsc(f.celular || ''), flags(f.tel1_whatsapp, f.tel1_sms))}
+      ${f.sms ? linha('Tel. de Contato 2 ' + agEsc(f.sms), flags(f.tel2_whatsapp, f.tel2_sms)) : ''}
+      <button class="btn-wpp-cancelar" style="margin-top:12px;" onclick="document.getElementById('modal-ck-overlay').classList.remove('show')">Fechar</button>
+    </div>`;
+    ov.classList.add('show');
+  }
+
   function reGerarFicha(id) {
     const f = fichas.find(x => x.id === id);
     if (!f) return;
@@ -1662,7 +1719,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     if (btnCk) btnCk.style.display = '';
     fichaAtual = f;
     checkinCoords = f.checkin_lat ? { lat: f.checkin_lat, lng: f.checkin_lng } : null;
-    const map = ['vendedor','status','data_instalacao','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs'];
+    const map = ['vendedor','status','data_instalacao','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs','tel1_whatsapp','tel1_sms','tel2_whatsapp','tel2_sms'];
     map.forEach(k => {
       const el = document.getElementById(k);
       if (!el) return;
@@ -1678,6 +1735,8 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     restaurarPill('plano_pos',      'pills-pos');
     restaurarPill('plano_tv',       'pills-tv');
     restaurarPill('plano_fixo',     'pills-fixo');
+    restaurarPromoDaFicha(f);
+    if (typeof window.zerarChecklist === 'function') window.zerarChecklist();   // venda nova = checklist novo
     mudarAba('formulario');
     irParaEtapa(1);
     if (typeof window.atualizarBarraPlano === 'function') window.atualizarBarraPlano();
@@ -1800,13 +1859,14 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   function agCard(f, isAdmin) {
     const onde = [f.rua && (f.rua + (f.numero ? ', ' + f.numero : '')), f.bairro, f.cidade].filter(Boolean).join(' • ');
     const sub  = [onde, isAdmin ? f.vendedor : '', f.celular].filter(Boolean).join(' — ');
+    const tec  = [f.tecnico_nome, f.tecnico_tel].filter(Boolean).join(' ');
     const campo = isAdmin
       ? `<input type="text" class="input-data-inst" value="${agEsc(f.data_instalacao)}" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
            oninput="mascararData(this)" onchange="salvarDataInstalacao(${Number(f.id) || `'${agEsc(f.id)}'`}, this)"
            onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="Data de instalação de ${agEsc(f.nome)}">`
       : '';
     return `<div class="ag-card">
-      <div class="ag-info"><div class="ag-nome">${agEsc(f.nome)}</div><div class="ag-sub">${agEsc(sub)}</div></div>
+      <div class="ag-info"><div class="ag-nome">${agEsc(f.nome)}</div><div class="ag-sub">${agEsc(sub)}</div>${tec ? `<div class="ag-sub">🔧 Recebe o técnico: ${agEsc(tec)}</div>` : ''}</div>
       <div class="ag-acoes">${campo}</div>
     </div>`;
   }
@@ -2074,6 +2134,8 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     const agAtras = todas.filter(f => { if (f.status !== 'Agendada') return false; const d = parseDataBR(f.data_instalacao); return d && d < hoje0; });
     const agSem = todas.filter(f => f.status === 'Agendada' && !parseDataBR(f.data_instalacao));
     const cancRec = todas.filter(f => f.status === 'Cancelada' && idade(f) <= PAINEL_DIAS_CANCELADA_RECENTE);
+    const ckItensNao = f => [f.ck_dados_conferidos === 'NÃO' ? 'dados' : '', f.ck_tel_testado === 'NÃO' ? 'telefone' : '', f.ck_email_testado === 'NÃO' ? 'e-mail' : ''].filter(Boolean).join(', ');
+    const ckComNao = todas.filter(f => (f.status === 'Pendente' || f.status === 'Agendada') && ckItensNao(f));
     const bloco = (titulo, arr, detalhe) => `<div class="pn-alerta"><div class="pn-alerta-t">${titulo} <span class="ag-tag ${arr.length ? 'atraso' : ''}">${arr.length}</span></div>` +
       (arr.length ? arr.slice(0, 8).map(f => `<div class="pn-alerta-i"><span>${agEsc(f.nome)} <small>${agEsc(f.vendedor || '')} · ${agEsc(detalhe(f))}</small></span>
         <button class="btn-regerar" onclick="editarFichaAdmin(${Number(f.id) || `'${agEsc(f.id)}'`})" title="Abrir ficha">✏️</button></div>`).join('') + (arr.length > 8 ? `<div class="pn-mais">+ ${arr.length - 8} outras</div>` : '')
@@ -2083,6 +2145,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       bloco('Agendadas com data atrasada', agAtras, f => f.data_instalacao) +
       bloco('Agendadas sem data', agSem, f => 'definir data') +
       bloco(`Canceladas nos últimos ${PAINEL_DIAS_CANCELADA_RECENTE} dias`, cancRec, f => f.data_cadastro) +
+      bloco('Checklist com resposta NÃO', ckComNao, f => 'não conferido: ' + ckItensNao(f)) +
       `</div></div>`;
 
     // 6) MIX DE PRODUTOS E CIDADES
@@ -2486,14 +2549,20 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     const lista = ctx === 'todas' ? fichas
       : fichas.filter(f => session.role==='admin' || f.username_vendedor===session.username);
     if (!lista.length) { showToast('⚠️ Nenhuma ficha para exportar','warning'); return; }
-    const cols = ['data_cadastro','vendedor','status','criar_hp','data_instalacao','nome','cpf','cnpj','rg','nascimento','mae','celular','sms','email',
+    const cols = ['data_cadastro','vendedor','status','criar_hp','data_instalacao','nome','cpf','cnpj','nascimento','mae',
+      'celular','tel1_whatsapp','tel1_sms','sms','tel2_whatsapp','tel2_sms','email',
       'rua','numero','complemento','bairro','cidade','cep',
-      'plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo',
-      'mensalidade','debito','taxa','vencimento','periodo','obs','checkin_url'];
-    const headers = ['Data','Vendedor','Status','Criar HP','Data de Instalação','Nome','CPF','CNPJ','RG','Nascimento','Mãe','WhatsApp','SMS','E-mail',
+      'promocao','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo',
+      'mensalidade','debito','periodo',
+      'tecnico_nome','tecnico_tel','ck_dados_conferidos','ck_tel_testado','ck_email_testado',
+      'obs','checkin_url'];
+    const headers = ['Data','Vendedor','Status','Criar HP','Data de Instalação','Nome','CPF','CNPJ','Nascimento','Mãe',
+      'Tel. de Contato','Tel. 1 WhatsApp','Tel. 1 SMS','Tel. de Contato 2','Tel. 2 WhatsApp','Tel. 2 SMS','E-mail',
       'Rua','Número','Complemento','Bairro','Cidade','CEP',
-      'Banda Larga','Mesh','Controle','Pós','Dep. Grátis','Dep. Pago','Portabilidade','TV','Ponto Adicional','Fixo',
-      'Receita','Valor do Plano','Taxa Inst.','Vencimento','Período','Observações','Localização'];
+      'Promoção','Banda Larga','Mesh','Controle','Pós','Dep. Grátis','Dep. Pago','Portabilidade','TV','Ponto Adicional','Fixo',
+      'Receita','Valor do Plano','Período',
+      'Recebe o Técnico','Tel. do Técnico','Conferiu Dados','Telefone Testado','E-mail Testado',
+      'Observações','Localização'];
     const data = [headers, ...lista.map(f => cols.map(c => f[c]||''))];
     const ws = XLSX.utils.aoa_to_sheet(data);
     ws['!cols'] = headers.map(() => ({ wch: 18 }));
@@ -3087,6 +3156,8 @@ function renderDashboardFaltasAdiantamentos() {
         <span>${label}</span><strong>${valor || '—'}</strong>
       </div>`;
 
+    const flagsRes = (w, sm) => [vl(w) === 'SIM' ? 'WhatsApp' : '', vl(sm) === 'SIM' ? 'SMS' : ''].filter(Boolean).join(' + ');
+    const telComFlags = (campo, w, sm) => vl(campo) ? vl(campo) + (flagsRes(w, sm) ? ' (' + flagsRes(w, sm) + ')' : '') : '';
     const statusTxt = document.getElementById('status')?.selectedOptions?.[0]?.textContent || vl('status');
 
     const blocoCliente = `
@@ -3101,7 +3172,8 @@ function renderDashboardFaltasAdiantamentos() {
         ${linha('Nome', vl('nome'))}
         ${linha('CPF', vl('cpf'))}
         ${vl('cnpj') ? linha('CNPJ', vl('cnpj')) : ''}
-        ${linha('WhatsApp', vl('celular'))}
+        ${linha('Tel. de Contato', telComFlags('celular', 'tel1_whatsapp', 'tel1_sms'))}
+        ${vl('sms') ? linha('Tel. de Contato 2', telComFlags('sms', 'tel2_whatsapp', 'tel2_sms')) : ''}
         ${linha('E-mail', vl('email'))}
       </div>`;
 
@@ -3157,7 +3229,7 @@ function renderDashboardFaltasAdiantamentos() {
 
     const faltando = [];
     if (!vl('nome')) faltando.push('Nome do cliente');
-    if (!vl('celular')) faltando.push('WhatsApp');
+    if (!vl('celular')) faltando.push('Tel. de Contato');
     if (!vl('mensalidade') && !vl('debito')) faltando.push('Valor do plano');
     const alertaHtml = faltando.length
       ? `<div class="resumo-bloco" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;">⚠️ Antes de enviar, confira: ${faltando.join(', ')}.</div>`
@@ -3185,7 +3257,7 @@ function renderDashboardFaltasAdiantamentos() {
   let fichaEditOriginal = null;
 
   function preencherFormularioComFicha(f) {
-    const map = ['vendedor','status','data_instalacao','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs'];
+    const map = ['vendedor','status','data_instalacao','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs','tel1_whatsapp','tel1_sms','tel2_whatsapp','tel2_sms','ck_dados_conferidos','ck_tel_testado','ck_email_testado','tecnico_nome','tecnico_tel'];
     map.forEach(k => {
       const el = document.getElementById(k);
       if (!el) return;
@@ -3201,8 +3273,10 @@ function renderDashboardFaltasAdiantamentos() {
     restaurarPill('plano_pos',      'pills-pos');
     restaurarPill('plano_tv',       'pills-tv');
     restaurarPill('plano_fixo',     'pills-fixo');
+    restaurarPromoDaFicha(f);
     atualizarProgresso();
     if (typeof window.atualizarBarraPlano === 'function') window.atualizarBarraPlano();
+    if (typeof window.atualizarChecklistUI === 'function') window.atualizarChecklistUI();
   }
 
   function mostrarBannerEdicao(f) {
