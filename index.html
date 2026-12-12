@@ -335,6 +335,36 @@
       align-items: center;
       justify-content: center;
     }
+
+    /* ── Telefones: botões de sinalização WhatsApp / SMS ── */
+    .tel-linha { display: flex; gap: 6px; align-items: center; }
+    .tel-linha .input-wrap { flex: 1; min-width: 0; }
+    .tel-flag {
+      flex: 0 0 auto; height: 40px; padding: 0 9px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--white); color: var(--muted);
+      font-size: .68rem; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap;
+    }
+    .tel-flag.ativo { background: #dcfce7; border-color: #16a34a; color: #166534; }
+
+    /* ── Checklist obrigatório (etapa Revisão, antes do ENVIAR) ── */
+    .ck-item { padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .ck-item:last-of-type { border-bottom: none; }
+    .ck-q { font-size: .82rem; font-weight: 600; margin: 0 0 8px; color: var(--text); line-height: 1.35; }
+    .ck-resp { display: flex; gap: 8px; }
+    .ck-btn {
+      flex: 1; padding: 10px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--white); color: var(--text); font-weight: 700; font-size: .8rem;
+      font-family: inherit; cursor: pointer;
+    }
+    .ck-btn.sim.ativo { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .ck-btn.nao.ativo { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .ck-tec { display: flex; flex-direction: column; gap: 8px; }
+    .ck-tec input { width: 100%; }
+    .ck-item.pendente { background: #fef2f2; border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+    .ck-item.pendente .ck-q { color: #b91c1c; }
+    .checklist-contador { margin-top: 8px; font-size: .72rem; font-weight: 600; color: var(--muted); }
+    .checklist-contador.ok { color: #16a34a; }
+    #btn-enviar.aguardando-checklist { opacity: .55; }
   </style>
 </head>
 <body>
@@ -474,21 +504,30 @@
             <button class="clear-btn" onclick="limparCampo('cnpj')" tabindex="-1">✕</button>
           </div>
         </div>
-        <div class="grid row-2">
-          <div><label>Data de Nascimento</label><input type="text" id="nascimento" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this);atualizarProgresso()" aria-label="Data de nascimento"></div>
-          <div>
-            <label>WhatsApp</label>
+        <div>
+          <label>Data de Nascimento</label>
+          <input type="text" id="nascimento" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this);atualizarProgresso()" aria-label="Data de nascimento">
+        </div>
+        <div>
+          <label>Tel. de Contato</label>
+          <div class="tel-linha">
             <div class="input-wrap">
-              <input type="text" id="celular" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Celular">
+              <input type="text" id="celular" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Telefone de contato">
               <button class="clear-btn" onclick="limparCampo('celular')" tabindex="-1">✕</button>
             </div>
+            <button type="button" class="tel-flag" data-hid="tel1_whatsapp" aria-pressed="false" title="Este número tem WhatsApp">💬 Whats</button>
+            <button type="button" class="tel-flag" data-hid="tel1_sms" aria-pressed="false" title="Este número recebe SMS">✉️ SMS</button>
           </div>
         </div>
         <div>
-          <label>SMS</label>
-          <div class="input-wrap">
-            <input type="text" id="sms" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Número para SMS">
-            <button class="clear-btn" onclick="limparCampo('sms')" tabindex="-1">✕</button>
+          <label>Tel. de Contato 2</label>
+          <div class="tel-linha">
+            <div class="input-wrap">
+              <input type="text" id="sms" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Telefone de contato 2">
+              <button class="clear-btn" onclick="limparCampo('sms')" tabindex="-1">✕</button>
+            </div>
+            <button type="button" class="tel-flag" data-hid="tel2_whatsapp" aria-pressed="false" title="Este número tem WhatsApp">💬 Whats</button>
+            <button type="button" class="tel-flag" data-hid="tel2_sms" aria-pressed="false" title="Este número recebe SMS">✉️ SMS</button>
           </div>
         </div>
         <div>
@@ -777,6 +816,25 @@
   <div class="wizard-panel" id="wizard-panel-4">
 
     <div id="resumo-revisao"></div>
+
+    <!-- ✅ CHECKLIST OBRIGATÓRIO — os itens ficam na lista ITENS_CHECKLIST
+         (script no fim do arquivo). O ENVIAR só funciona com tudo marcado. -->
+    <div class="card" id="checklist-card">
+      <div class="card-header">✅ Checklist antes de enviar <span style="font-weight:400;font-size:.72rem;margin-left:6px;">(obrigatório)</span></div>
+      <div class="card-body">
+        <div id="checklist-itens"></div>
+        <div class="checklist-contador" id="checklist-contador"></div>
+        <!-- Estado do checklist e das marcações Whats/SMS. Os ids são os nomes das colunas
+             da ficha: o gerarTexto() do app.js lê estes campos pelo id. -->
+        <input type="hidden" id="ck_dados_conferidos">
+        <input type="hidden" id="ck_tel_testado">
+        <input type="hidden" id="ck_email_testado">
+        <input type="hidden" id="tel1_whatsapp">
+        <input type="hidden" id="tel1_sms">
+        <input type="hidden" id="tel2_whatsapp">
+        <input type="hidden" id="tel2_sms">
+      </div>
+    </div>
 
     <button class="btn-primary btn-checkin" id="btn-checkin" onclick="fazerCheckin()">📍 Check-in — Localização do Cliente</button>
     <button class="btn-primary btn-gerar" id="btn-enviar" onclick="enviarFicha()">📤 ENVIAR</button>
@@ -1281,6 +1339,158 @@
     });
 
     atualizarBarra();
+  }
+
+  document.addEventListener('DOMContentLoaded', iniciar);
+})();
+</script>
+
+<!-- ════════════════════════════════════════════════════════════
+     CHECKLIST OBRIGATÓRIO NA REVISÃO + sinalização WhatsApp/SMS
+     Para mudar as perguntas, edite só a lista ITENS_CHECKLIST.
+     - As respostas ficam em campos ocultos (ids = colunas do Sheets) e
+       seguem na ficha enviada pelo app.js (gerarTexto).
+     - Bloqueia o enviarFicha() até tudo ser respondido (Sim ou Não) e
+       "quem recebe o técnico" (nome + telefone) estar preenchido.
+       Em modo edição (admin corrigindo ficha) não bloqueia.
+     ════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  const ITENS_CHECKLIST = [
+    { id: 'ck_dados_conferidos', tipo: 'sn',      texto: 'Conferi nome, CPF e telefone com o cliente?' },
+    { id: 'ck_tel_testado',      tipo: 'sn',      texto: 'O telefone recebe SMS e ligação? Testou?' },
+    { id: 'ck_email_testado',    tipo: 'sn',      texto: 'O e-mail é válido? Testou?' },
+    { id: 'tecnico',             tipo: 'tecnico', texto: 'Quem vai receber o técnico? Telefone?' }
+  ];
+  const IDS_ZERAR = ['ck_dados_conferidos', 'ck_tel_testado', 'ck_email_testado', 'tecnico_nome', 'tecnico_tel'];
+
+  const $ = id => document.getElementById(id);
+  const v = id => { const e = $(id); return e ? String(e.value || '').trim() : ''; };
+  const set = (id, val) => { const e = $(id); if (e) e.value = val; };
+
+  function mascTel(x) {
+    const d = String(x || '').replace(/\D/g, '').slice(0, 11);
+    if (d.length > 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    if (d.length > 6)  return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    if (d.length > 2)  return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    return d ? '(' + d : '';
+  }
+
+  function desenhar() {
+    const box = $('checklist-itens');
+    if (!box) return;
+    box.innerHTML = ITENS_CHECKLIST.map(it => {
+      if (it.tipo === 'sn') {
+        return '<div class="ck-item" data-ck="' + it.id + '"><p class="ck-q">' + it.texto + '</p>' +
+          '<div class="ck-resp">' +
+          '<button type="button" class="ck-btn sim" data-ck="' + it.id + '" data-v="SIM">✅ SIM</button>' +
+          '<button type="button" class="ck-btn nao" data-ck="' + it.id + '" data-v="NÃO">❌ NÃO</button>' +
+          '</div></div>';
+      }
+      return '<div class="ck-item" data-ck="' + it.id + '"><p class="ck-q">' + it.texto + '</p>' +
+        '<div class="ck-tec">' +
+        '<input type="text" id="tecnico_nome" placeholder="Nome de quem recebe" autocomplete="off" aria-label="Nome de quem recebe o técnico">' +
+        '<input type="text" id="tecnico_tel" placeholder="(00) 00000-0000" maxlength="15" inputmode="tel" autocomplete="off" aria-label="Telefone de quem recebe o técnico">' +
+        '<button type="button" class="ck-btn" id="ck-tec-cliente">👤 É o próprio cliente</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function itemOk(it) {
+    if (it.tipo === 'sn') return v(it.id) !== '';
+    return v('tecnico_nome') !== '' && v('tecnico_tel').replace(/\D/g, '').length >= 10;
+  }
+  function completo() { return ITENS_CHECKLIST.every(itemOk); }
+
+  // Redesenha o estado visual a partir dos campos (fonte da verdade)
+  function ui() {
+    document.querySelectorAll('#checklist-itens .ck-btn[data-ck]').forEach(b =>
+      b.classList.toggle('ativo', v(b.dataset.ck) === b.dataset.v));
+    document.querySelectorAll('.tel-flag').forEach(b => {
+      const on = v(b.dataset.hid) === 'SIM';
+      b.classList.toggle('ativo', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    ITENS_CHECKLIST.forEach(it => {
+      const el = document.querySelector('.ck-item[data-ck="' + it.id + '"]');
+      if (el && itemOk(it)) el.classList.remove('pendente');
+    });
+    const feitos = ITENS_CHECKLIST.filter(itemOk).length, total = ITENS_CHECKLIST.length;
+    const cont = $('checklist-contador');
+    if (cont) {
+      cont.textContent = feitos + ' de ' + total + ' respondidos';
+      cont.classList.toggle('ok', feitos === total);
+    }
+    const btn = $('btn-enviar');
+    if (btn) btn.classList.toggle('aguardando-checklist', feitos !== total);
+  }
+  window.atualizarChecklistUI = ui;
+
+  // Zera só o checklist (usado ao duplicar/reenviar uma ficha — venda nova, checklist novo)
+  window.zerarChecklist = function () {
+    IDS_ZERAR.forEach(id => set(id, ''));
+    document.querySelectorAll('.ck-item').forEach(el => el.classList.remove('pendente'));
+    ui();
+  };
+  window.checklistCompleto = completo;
+
+  // true = pode enviar. Se faltar algo, destaca em vermelho e rola até o checklist.
+  function checarChecklist() {
+    if (completo()) return true;
+    ITENS_CHECKLIST.forEach(it => {
+      const el = document.querySelector('.ck-item[data-ck="' + it.id + '"]');
+      if (el) el.classList.toggle('pendente', !itemOk(it));
+    });
+    if (typeof showToast === 'function') showToast('Responda todo o checklist antes de enviar', 'error');
+    const card = $('checklist-card');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+
+  function iniciar() {
+    desenhar();
+    ui();
+
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+
+      // 💬 Whats / ✉️ SMS ao lado dos telefones
+      const flag = t.closest('.tel-flag');
+      if (flag) {
+        set(flag.dataset.hid, v(flag.dataset.hid) === 'SIM' ? '' : 'SIM');
+        ui();
+        return;
+      }
+
+      const b = t.closest('#checklist-itens .ck-btn');
+      if (!b) return;
+      if (b.id === 'ck-tec-cliente') {
+        set('tecnico_nome', v('nome'));
+        set('tecnico_tel', mascTel(v('celular')));
+      } else if (b.dataset.ck) {
+        set(b.dataset.ck, b.dataset.v);
+      }
+      ui();
+    });
+
+    const box = $('checklist-itens');
+    if (box) box.addEventListener('input', e => {
+      if (e.target && e.target.id === 'tecnico_tel') e.target.value = mascTel(e.target.value);
+      ui();
+    });
+
+    // Bloqueia o ENVIAR até o checklist estar completo (não bloqueia a edição de uma ficha existente)
+    const envio = window.enviarFicha;
+    if (typeof envio === 'function' && !envio._ckWrap) {
+      const envolvida = function () {
+        const editando = (typeof modoEdicao !== 'undefined') && modoEdicao;
+        if (!editando && !checarChecklist()) return;
+        return envio.apply(this, arguments);
+      };
+      envolvida._ckWrap = true;
+      window.enviarFicha = envolvida;
+    }
   }
 
   document.addEventListener('DOMContentLoaded', iniciar);
