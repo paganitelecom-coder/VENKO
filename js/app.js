@@ -1503,7 +1503,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
           ? `<input type="text" class="input-data-inst" value="${f.data_instalacao || ''}" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
                oninput="mascararData(this)" onchange="salvarDataInstalacao(${f.id}, this)"
                onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="Data de instalação de ${(f.nome || '').replace(/"/g,'')}">
-             ${f.periodo ? `<div style="font-size:.7rem;color:var(--muted);margin-top:2px;">${f.periodo}</div>` : ''}`
+             <div style="margin-top:4px;">${periodoSelectHtml(f)}</div>`
           : ([f.data_instalacao, f.periodo].filter(Boolean).join(' • ') || '—')}</td>
         <td>${statusCell}</td>
         <td class="td-local">${localCell}</td>
@@ -1586,30 +1586,39 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   // cria linha nova. Salva ao sair do campo ou ao apertar Enter.
   // Campo vazio apaga a data.
   // ─────────────────────────────────────────────────────────────
-  async function salvarDataInstalacao(id, el) {
+  // Salva DATA e/ou PERÍODO da instalação (mesma chamada ao servidor).
+  // Pode ser disparado pelo campo de data ou pelo seletor de período: o
+  // código acha os dois dentro do mesmo cartão/célula e só manda o que mudou.
+  async function salvarAgendamento(id, origem) {
     if (session.role !== 'admin') { showToast('⚠️ Apenas administradores podem definir a data de instalação.', 'warning'); return; }
 
     const idx = fichas.findIndex(f => String(f.id) === String(id));
     if (idx < 0) return;
-    const anterior = fichas[idx].data_instalacao || '';
-    const novo = el.value.trim();
-    if (novo === anterior) return;
+    const box = origem.closest('.ag-acoes, td') || origem.parentElement;
+    const inpData = box.querySelector('.input-data-inst');
+    const selPer  = box.querySelector('.select-periodo-inst');
+    const dataAnt = fichas[idx].data_instalacao || '';
+    const perAnt  = fichas[idx].periodo || '';
+    const dataNova = inpData ? inpData.value.trim() : dataAnt;
+    const perNovo  = selPer ? selPer.value : perAnt;
+    const mudouData = dataNova !== dataAnt, mudouPer = perNovo !== perAnt;
+    if (!mudouData && !mudouPer) return;
 
-    if (novo && (novo.length !== 10 || !parseDataBR(novo))) {
+    if (mudouData && dataNova && (dataNova.length !== 10 || !parseDataBR(dataNova))) {
       showToast('⚠️ Data inválida — use DD/MM/AAAA', 'warning');
-      el.value = anterior;
+      if (inpData) inpData.value = dataAnt;
       return;
     }
 
-    el.disabled = true;
-    el.classList.remove('salvo', 'erro');
+    [inpData, selPer].forEach(e => { if (e) { e.disabled = true; e.classList.remove('salvo', 'erro'); } });
 
     try {
       const params = new URLSearchParams();
       params.append('action', 'atualizarDataInstalacao');
       params.append('editor_username', session.username);
       params.append('id', String(id));
-      params.append('data_instalacao', novo);
+      params.append('data_instalacao', dataNova);
+      if (mudouPer) params.append('periodo', perNovo);
       params.append('token', session.token || '');
 
       const controller = new AbortController();
@@ -1625,24 +1634,30 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       const dados = await resp.json();
 
       if (dados && dados.status === 'ok') {
-        fichas[idx].data_instalacao = novo;
+        fichas[idx].data_instalacao = dataNova;
+        if (mudouPer) fichas[idx].periodo = perNovo;
         salvarFichas();
-        el.classList.add('salvo');
-        setTimeout(() => el.classList.remove('salvo'), 2500);
-        showToast(novo ? '📅 Data de instalação salva!' : '📅 Data de instalação removida.');
+        const marca = origem.classList;
+        marca.add('salvo');
+        setTimeout(() => marca.remove('salvo'), 2500);
+        showToast(mudouPer && !mudouData ? '🕘 Período de instalação salvo!'
+                : (dataNova ? '📅 Agendamento salvo!' : '📅 Data de instalação removida.'));
         if (document.getElementById('page-agenda')?.classList.contains('active')) renderAgenda();
       } else {
         throw new Error((dados && dados.msg) || 'Não foi possível salvar.');
       }
     } catch (err) {
-      el.value = anterior;
-      el.classList.add('erro');
-      setTimeout(() => el.classList.remove('erro'), 3000);
-      showToast('❌ ' + (err.message || 'Falha de conexão ao salvar a data.'), 'error', 4500);
+      if (inpData) inpData.value = dataAnt;
+      if (selPer) selPer.value = perAnt;
+      origem.classList.add('erro');
+      setTimeout(() => origem.classList.remove('erro'), 3000);
+      showToast('❌ ' + (err.message || 'Falha de conexão ao salvar.'), 'error', 4500);
     } finally {
-      el.disabled = false;
+      [inpData, selPer].forEach(e => { if (e) e.disabled = false; });
     }
   }
+  function salvarDataInstalacao(id, el)    { return salvarAgendamento(id, el); }
+  function salvarPeriodoInstalacao(id, el) { return salvarAgendamento(id, el); }
 
   // ─────────────────────────────────────────────────────────────
   // EXCLUSÃO DEFINITIVA — remove a linha na planilha do Google
@@ -1724,6 +1739,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       const el = document.getElementById(k);
       if (!el) return;
       if ((k === 'status' || k === 'data_instalacao') && session.role !== 'admin') return;
+      if (k === 'periodo') garantirOpcaoPeriodo(f[k]);
       el.value = f[k]||'';
     });
     document.getElementById('criar_hp').value = f.criar_hp||'';
@@ -1850,7 +1866,32 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   // mesmo salvarDataInstalacao da lista); vendedor vê só as dele,
   // sem editar. Fichas Agendadas sem data aparecem no topo.
   // ─────────────────────────────────────────────────────────────
-  const AGENDA_PERIODOS = ['08:00-12:00', '12:00-15:00', '15:00-18:00', 'INTEGRAL'];
+  const AGENDA_PERIODOS = ['08:00-12:00', '13:00-16:00', '16:00-19:00'];
+
+  // <select> do período (admin) — as 3 janelas atuais. Se a ficha tem um período
+  // ANTIGO (12:00-15:00, 15:00-18:00, INTEGRAL), ele aparece como opção extra
+  // "(antigo)" para não ser apagado sem querer.
+  function periodoSelectHtml(f) {
+    const atual = f.periodo || '';
+    const ops = AGENDA_PERIODOS.slice();
+    let antigo = '';
+    if (atual && !ops.includes(atual)) antigo = `<option value="${agEsc(atual)}" selected>${agEsc(atual === 'INTEGRAL' ? 'Integral' : atual)} (antigo)</option>`;
+    return `<select class="select-periodo-inst" onchange="salvarPeriodoInstalacao(${Number(f.id) || `'${agEsc(f.id)}'`}, this)" aria-label="Período de instalação de ${agEsc(f.nome)}">
+      <option value=""${atual ? '' : ' selected'}>Período…</option>
+      ${ops.map(o => `<option value="${o}"${o === atual ? ' selected' : ''}>${o}</option>`).join('')}${antigo}
+    </select>`;
+  }
+
+  // Garante que o <select> do formulário tenha o período da ficha (inclusive um antigo).
+  function garantirOpcaoPeriodo(valor) {
+    const sel = document.getElementById('periodo');
+    if (!sel || !valor) return;
+    if (![...sel.options].some(o => o.value === valor)) {
+      const o = document.createElement('option');
+      o.value = valor; o.textContent = (valor === 'INTEGRAL' ? 'Integral' : valor) + ' (antigo)';
+      sel.appendChild(o);
+    }
+  }
 
   function agEsc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1863,7 +1904,8 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     const campo = isAdmin
       ? `<input type="text" class="input-data-inst" value="${agEsc(f.data_instalacao)}" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
            oninput="mascararData(this)" onchange="salvarDataInstalacao(${Number(f.id) || `'${agEsc(f.id)}'`}, this)"
-           onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="Data de instalação de ${agEsc(f.nome)}">`
+           onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="Data de instalação de ${agEsc(f.nome)}">
+         ${periodoSelectHtml(f)}`
       : '';
     return `<div class="ag-card">
       <div class="ag-info"><div class="ag-nome">${agEsc(f.nome)}</div><div class="ag-sub">${agEsc(sub)}</div>${tec ? `<div class="ag-sub">🔧 Recebe o técnico: ${agEsc(tec)}</div>` : ''}</div>
@@ -1908,10 +1950,13 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
 
       const grupos = AGENDA_PERIODOS.map(p => [p, fs.filter(f => f.periodo === p)]);
       const outros = fs.filter(f => !AGENDA_PERIODOS.includes(f.periodo));
-      if (outros.length) grupos.push(['Sem período definido', outros]);
+      // períodos antigos ficam num grupo com o próprio nome; vazio = "Sem período definido"
+      [...new Set(outros.map(f => f.periodo).filter(Boolean))].forEach(pa => grupos.push([pa === 'INTEGRAL' ? 'Integral (antigo)' : pa + ' (antigo)', outros.filter(f => f.periodo === pa)]));
+      const semP = outros.filter(f => !f.periodo);
+      if (semP.length) grupos.push(['Sem período definido', semP]);
       grupos.forEach(([p, arr]) => {
         if (!arr.length) return;
-        html += `<div class="ag-periodo">${agEsc(p === 'INTEGRAL' ? 'Integral' : p)} (${arr.length})</div>` + arr.map(f => agCard(f, isAdmin)).join('');
+        html += `<div class="ag-periodo">${agEsc(p)} (${arr.length})</div>` + arr.map(f => agCard(f, isAdmin)).join('');
       });
     });
 
@@ -2188,7 +2233,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
         ${AGENDA_PERIODOS.map(p => `<td>${cel(p) || '·'}</td>`).join('')}<td>${outros || '·'}</td><td><b>${doDia.length}</b></td></tr>`;
     }).join('');
     html += `<div class="pn-box"><h3>🗓️ Instalações da Semana <small>(próximos 7 dias)</small></h3><div class="tabela-wrap"><table>
-      <thead><tr><th>Dia</th><th>08-12</th><th>12-15</th><th>15-18</th><th>Integral</th><th>Sem período</th><th>Total</th></tr></thead>
+      <thead><tr><th>Dia</th><th>08-12</th><th>13-16</th><th>16-19</th><th>Sem período / antigo</th><th>Total</th></tr></thead>
       <tbody>${linhas}</tbody></table></div></div>`;
 
     root.innerHTML = html;
@@ -3262,6 +3307,7 @@ function renderDashboardFaltasAdiantamentos() {
       const el = document.getElementById(k);
       if (!el) return;
       if ((k === 'status' || k === 'data_instalacao') && session.role !== 'admin') return;
+      if (k === 'periodo') garantirOpcaoPeriodo(f[k]);
       el.value = f[k] || '';
     });
     document.getElementById('criar_hp').value = f.criar_hp || '';
