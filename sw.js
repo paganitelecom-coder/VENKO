@@ -2,9 +2,9 @@
 //
 // A cada publicação, troque o número da versão abaixo — é o MESMO número do
 // index.html (VERSAO_APP e as tags ?v=) e do version.json. Use "localizar e
-// substituir" nos 4 arquivos (ex.: 20261214-1 → 20261213-1). Trocar o número
+// substituir" nos 4 arquivos (ex.: 20261214-2 → 20261213-1). Trocar o número
 // faz o aparelho descartar o cache antigo.
-const VERSAO = '20261214-1';
+const VERSAO = '20261214-2';
 const CACHE_NAME = 'venko-cache-' + VERSAO;
 
 // Quanto tempo esperar a internet antes de abrir a cópia guardada (sinal ruim em campo).
