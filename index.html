@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261214-1">
+  <link rel="stylesheet" href="css/styles.css?v=20261214-2">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261214-1"></script>
-  <script defer src="js/app.js?v=20261214-1"></script>
-  <script defer src="js/init.js?v=20261214-1"></script>
-  <script defer src="js/simulador.js?v=20261214-1"></script>
+  <script defer src="js/draft.js?v=20261214-2"></script>
+  <script defer src="js/app.js?v=20261214-2"></script>
+  <script defer src="js/init.js?v=20261214-2"></script>
+  <script defer src="js/simulador.js?v=20261214-2"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -322,6 +322,15 @@
     .input-data-inst.salvo { border-color: #16a34a; background: #f0fdf4; }
     .input-data-inst.erro  { border-color: #ef4444; background: #fef2f2; }
     .input-data-inst:disabled { opacity: .6; }
+    .select-periodo-inst {
+      max-width: 128px; padding: 5px 4px; border: 1.5px solid var(--border); border-radius: 6px;
+      font-family: inherit; font-size: .75rem; background: var(--white); color: var(--text);
+    }
+    .select-periodo-inst:focus { outline: none; border-color: #2563eb; }
+    .select-periodo-inst.salvo { border-color: #16a34a; background: #f0fdf4; }
+    .select-periodo-inst.erro  { border-color: #ef4444; background: #fef2f2; }
+    .select-periodo-inst:disabled { opacity: .6; }
+    .ag-acoes { flex-wrap: wrap; justify-content: flex-end; }
 
     /* Data de Instalação: só admin edita */
     #data_instalacao:disabled { opacity: .6; cursor: not-allowed; }
@@ -801,9 +810,8 @@
           <select id="periodo" onchange="atualizarProgresso()" aria-label="Período do atendimento">
             <option value="">Selecione o período</option>
             <option value="08:00-12:00">08:00-12:00</option>
-            <option value="12:00-15:00">12:00-15:00</option>
-            <option value="15:00-18:00">15:00-18:00</option>
-            <option value="INTEGRAL">Integral</option>
+            <option value="13:00-16:00">13:00-16:00</option>
+            <option value="16:00-19:00">16:00-19:00</option>
           </select>
         </div>
       </div>
@@ -1600,14 +1608,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261214-1 → 20261215-1) no index.html, version.json e sw.js.
+     (ex.: 20261214-2 → 20261215-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261214-1';
+  const VERSAO_APP = '20261214-2';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
