@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261214-1">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js"></script>
-  <script defer src="js/app.js"></script>
-  <script defer src="js/init.js"></script>
-  <script defer src="js/simulador.js"></script>
+  <script defer src="js/draft.js?v=20261214-1"></script>
+  <script defer src="js/app.js?v=20261214-1"></script>
+  <script defer src="js/init.js?v=20261214-1"></script>
+  <script defer src="js/simulador.js?v=20261214-1"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -336,36 +336,68 @@
       justify-content: center;
     }
 
-    /* ── Telefones: campo na linha toda; botões de sinalização
-         WhatsApp / SMS ficam ABAIXO do campo, lado a lado ── */
-    .tel-linha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .tel-linha .input-wrap { flex: 1 1 100%; min-width: 0; }
+    /* ── Telefones: botões de sinalização WhatsApp / SMS ── */
+    .tel-linha { display: flex; gap: 6px; align-items: center; }
+    .tel-linha .input-wrap { flex: 1; min-width: 0; }
     .tel-flag {
-      flex: 1 1 calc(50% - 3px); height: 40px; padding: 0 9px; border-radius: 8px;
+      flex: 0 0 auto; height: 40px; padding: 0 9px; border-radius: 8px;
       border: 1.5px solid var(--border); background: var(--white); color: var(--muted);
-      font-size: .75rem; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap;
+      font-size: .68rem; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap;
     }
     .tel-flag.ativo { background: #dcfce7; border-color: #16a34a; color: #166534; }
 
-    /* ── Checklist obrigatório (etapa Revisão, antes do ENVIAR) ── */
-    .ck-item { padding: 12px 0; border-bottom: 1px dashed var(--border); }
-    .ck-item:last-of-type { border-bottom: none; }
-    .ck-q { font-size: .82rem; font-weight: 600; margin: 0 0 8px; color: var(--text); line-height: 1.35; }
-    .ck-resp { display: flex; gap: 8px; }
-    .ck-btn {
-      flex: 1; padding: 10px; border-radius: 8px; border: 1.5px solid var(--border);
-      background: var(--white); color: var(--text); font-weight: 700; font-size: .8rem;
-      font-family: inherit; cursor: pointer;
+    /* ── Checklist obrigatório: POP-UP ao tocar em ENVIAR ── */
+    .ckm-overlay { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.75); }
+    .ckm-overlay.show { display: flex; animation: ckmFade .18s ease; }
+    @keyframes ckmFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ckmPop  { from { transform: scale(.92) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes ckmShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+    .ckm-box { width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto; background: #fff; color: #111; border-radius: 20px; padding: 20px 18px 16px; border-top: 8px solid #F5A623; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: ckmPop .22s ease; }
+    .ckm-topo { text-align: center; }
+    .ckm-ico { font-size: 2.6rem; line-height: 1; }
+    .ckm-titulo { font-size: 1.4rem; font-weight: 800; margin: 6px 0 2px; letter-spacing: .02em; outline: none; }
+    .ckm-sub { font-size: .95rem; color: #555; line-height: 1.35; }
+    .ckm-prog { margin: 12px 0 0; font-size: 1rem; font-weight: 800; text-align: center; color: #b45309; }
+    .ckm-prog.ok { color: #16a34a; }
+    .ckm-item { padding: 14px 12px; border-radius: 14px; border: 2px solid #e5e5e5; margin-top: 12px; }
+    .ckm-item.pendente { border-color: #ef4444; background: #fef2f2; animation: ckmShake .4s; }
+    .ckm-q { display: flex; gap: 10px; align-items: flex-start; font-size: 1.14rem; font-weight: 800; line-height: 1.3; }
+    .ckm-n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; font-size: .9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .ckm-det { margin: 8px 0 0 38px; font-size: 1.02rem; font-weight: 700; color: #C1272D; word-break: break-word; line-height: 1.4; }
+    .ckm-resp { display: flex; gap: 10px; margin-top: 12px; }
+    .ckm-btn { flex: 1; min-height: 56px; border-radius: 14px; border: 2.5px solid #d4d4d4; background: #fff; color: #111; font-size: 1.15rem; font-weight: 800; font-family: inherit; cursor: pointer; }
+    .ckm-btn.sim.ativo { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .ckm-btn.nao.ativo { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .ckm-tec { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .ckm-tec input { width: 100%; padding: 14px; font-size: 1.1rem; font-weight: 600; border: 2.5px solid #d4d4d4; border-radius: 12px; background: #fff; color: #111; font-family: inherit; }
+    .ckm-confirmar { width: 100%; margin-top: 18px; min-height: 62px; border: none; border-radius: 14px; font-size: 1.2rem; font-weight: 800; font-family: inherit; cursor: pointer; color: #fff; background: #9ca3af; }
+    .ckm-confirmar.pronto { background: linear-gradient(135deg, #16a34a, #22c55e); box-shadow: 0 6px 18px rgba(22,163,74,.4); }
+    .ckm-voltar { width: 100%; margin-top: 10px; min-height: 48px; border-radius: 12px; border: 2px solid #d4d4d4; background: #fff; color: #111; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    body.dark-mode .ckm-box { background: #1c1c1e; color: #f5f5f5; }
+    body.dark-mode .ckm-sub { color: #bbb; }
+    body.dark-mode .ckm-item { border-color: #3a3a3c; }
+    body.dark-mode .ckm-item.pendente { background: #3a1d1d; }
+    body.dark-mode .ckm-det { color: #fbbf24; }
+    body.dark-mode .ckm-n { background: #f5f5f5; color: #111; }
+    body.dark-mode .ckm-btn, body.dark-mode .ckm-voltar, body.dark-mode .ckm-tec input { background: #2c2c2e; color: #f5f5f5; border-color: #555; }
+
+    /* ── Aviso "Nova versão disponível" ── */
+    .banner-versao {
+      position: fixed; left: 12px; right: 12px;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      z-index: 9999; display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 12px; color: #fff;
+      background: var(--grad, #000); box-shadow: 0 6px 24px rgba(0,0,0,.35);
+      font-size: .82rem; font-weight: 600;
     }
-    .ck-btn.sim.ativo { background: #16a34a; border-color: #16a34a; color: #fff; }
-    .ck-btn.nao.ativo { background: #f59e0b; border-color: #f59e0b; color: #fff; }
-    .ck-tec { display: flex; flex-direction: column; gap: 8px; }
-    .ck-tec input { width: 100%; }
-    .ck-item.pendente { background: #fef2f2; border-radius: 8px; padding-left: 8px; padding-right: 8px; }
-    .ck-item.pendente .ck-q { color: #b91c1c; }
-    .checklist-contador { margin-top: 8px; font-size: .72rem; font-weight: 600; color: var(--muted); }
-    .checklist-contador.ok { color: #16a34a; }
-    #btn-enviar.aguardando-checklist { opacity: .55; }
+    .banner-versao span { flex: 1; }
+    .banner-versao button {
+      border: none; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+      font-family: inherit; font-weight: 700; font-size: .78rem;
+    }
+    .banner-versao .bv-atualizar { background: #fff; color: #000; }
+    .banner-versao .bv-depois { background: rgba(255,255,255,.2); color: #fff; padding: 8px 10px; }
+    .mais-versao { text-align: center; font-size: .68rem; color: var(--muted); margin: 10px 0 2px; }
   </style>
 </head>
 <body>
@@ -818,24 +850,17 @@
 
     <div id="resumo-revisao"></div>
 
-    <!-- ✅ CHECKLIST OBRIGATÓRIO — os itens ficam na lista ITENS_CHECKLIST
-         (script no fim do arquivo). O ENVIAR só funciona com tudo marcado. -->
-    <div class="card" id="checklist-card">
-      <div class="card-header">✅ Checklist antes de enviar <span style="font-weight:400;font-size:.72rem;margin-left:6px;">(obrigatório)</span></div>
-      <div class="card-body">
-        <div id="checklist-itens"></div>
-        <div class="checklist-contador" id="checklist-contador"></div>
-        <!-- Estado do checklist e das marcações Whats/SMS. Os ids são os nomes das colunas
-             da ficha: o gerarTexto() do app.js lê estes campos pelo id. -->
-        <input type="hidden" id="ck_dados_conferidos">
-        <input type="hidden" id="ck_tel_testado">
-        <input type="hidden" id="ck_email_testado">
-        <input type="hidden" id="tel1_whatsapp">
-        <input type="hidden" id="tel1_sms">
-        <input type="hidden" id="tel2_whatsapp">
-        <input type="hidden" id="tel2_sms">
-      </div>
-    </div>
+    <!-- ✅ CHECKLIST OBRIGATÓRIO — aparece como POP-UP ao tocar em ENVIAR (script no fim do arquivo).
+         Os campos abaixo guardam as respostas; os ids são os nomes das colunas da ficha. -->
+    <input type="hidden" id="ck_dados_conferidos">
+    <input type="hidden" id="ck_tel_testado">
+    <input type="hidden" id="ck_email_testado">
+    <input type="hidden" id="tecnico_nome">
+    <input type="hidden" id="tecnico_tel">
+    <input type="hidden" id="tel1_whatsapp">
+    <input type="hidden" id="tel1_sms">
+    <input type="hidden" id="tel2_whatsapp">
+    <input type="hidden" id="tel2_sms">
 
     <button class="btn-primary btn-checkin" id="btn-checkin" onclick="fazerCheckin()">📍 Check-in — Localização do Cliente</button>
     <button class="btn-primary btn-gerar" id="btn-enviar" onclick="enviarFicha()">📤 ENVIAR</button>
@@ -1140,6 +1165,8 @@
     <button class="mais-menu-item admin-only" onclick="mudarAbaMais('todas')">👥 Todas as Fichas</button>
     <button class="mais-menu-item admin-only" onclick="mudarAbaMais('usuarios')">⚙️ Usuários</button>
     <button class="mais-menu-item admin-only" onclick="mudarAbaMais('logins')">📍 Logins da Equipe</button>
+    <button class="mais-menu-item" onclick="verificarAtualizacao(true)">🔄 Verificar atualização</button>
+    <div class="mais-versao" id="versao-app"></div>
     <button class="btn-mais-fechar" onclick="fecharMaisMenu()">Fechar</button>
   </div>
 </div>
@@ -1347,27 +1374,37 @@
 </script>
 
 <!-- ════════════════════════════════════════════════════════════
-     CHECKLIST OBRIGATÓRIO NA REVISÃO + sinalização WhatsApp/SMS
+     CHECKLIST OBRIGATÓRIO — POP-UP AO TOCAR EM ENVIAR + sinalização WhatsApp/SMS
      Para mudar as perguntas, edite só a lista ITENS_CHECKLIST.
      - As respostas ficam em campos ocultos (ids = colunas do Sheets) e
        seguem na ficha enviada pelo app.js (gerarTexto).
-     - Bloqueia o enviarFicha() até tudo ser respondido (Sim ou Não) e
-       "quem recebe o técnico" (nome + telefone) estar preenchido.
-       Em modo edição (admin corrigindo ficha) não bloqueia.
+     - ENVIAR abre o pop-up; só o botão "Confirmar e enviar" do pop-up envia,
+       e só depois de tudo respondido (Sim ou Não) + quem recebe o técnico
+       (nome + telefone). Em modo edição (admin corrigindo ficha) não abre.
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
   const ITENS_CHECKLIST = [
-    { id: 'ck_dados_conferidos', tipo: 'sn',      texto: 'Conferi nome, CPF e telefone com o cliente?' },
-    { id: 'ck_tel_testado',      tipo: 'sn',      texto: 'O telefone recebe SMS e ligação? Testou?' },
-    { id: 'ck_email_testado',    tipo: 'sn',      texto: 'O e-mail é válido? Testou?' },
-    { id: 'tecnico',             tipo: 'tecnico', texto: 'Quem vai receber o técnico? Telefone?' }
+    { id: 'ck_dados_conferidos', tipo: 'sn', texto: 'Conferiu nome, CPF e telefone com o cliente?',
+      detalhe: () => [[v('nome'), v('cpf') || v('cnpj'), v('celular')].filter(Boolean).join(' • ') || '⚠️ Nome, CPF e telefone não preenchidos'] },
+    { id: 'ck_tel_testado', tipo: 'sn', texto: 'O telefone recebe SMS e ligação? Testou?',
+      detalhe: () => {
+        const l = [];
+        if (v('celular')) l.push('Tel. de Contato: ' + v('celular') + flagsTxt('tel1_whatsapp', 'tel1_sms'));
+        if (v('sms')) l.push('Tel. de Contato 2: ' + v('sms') + flagsTxt('tel2_whatsapp', 'tel2_sms'));
+        return l.length ? l : ['⚠️ Nenhum telefone preenchido'];
+      } },
+    { id: 'ck_email_testado', tipo: 'sn', texto: 'O e-mail é válido? Testou?',
+      detalhe: () => [v('email') || '⚠️ E-mail não preenchido'] },
+    { id: 'tecnico', tipo: 'tecnico', texto: 'Quem vai receber o técnico? Telefone?' }
   ];
   const IDS_ZERAR = ['ck_dados_conferidos', 'ck_tel_testado', 'ck_email_testado', 'tecnico_nome', 'tecnico_tel'];
 
   const $ = id => document.getElementById(id);
   const v = id => { const e = $(id); return e ? String(e.value || '').trim() : ''; };
   const set = (id, val) => { const e = $(id); if (e) e.value = val; };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const flagsTxt = (w, sm) => { const l = []; if (v(w) === 'SIM') l.push('WhatsApp'); if (v(sm) === 'SIM') l.push('SMS'); return l.length ? ' (' + l.join(' + ') + ')' : ''; };
 
   function mascTel(x) {
     const d = String(x || '').replace(/\D/g, '').slice(0, 11);
@@ -1377,117 +1414,175 @@
     return d ? '(' + d : '';
   }
 
-  function desenhar() {
-    const box = $('checklist-itens');
-    if (!box) return;
-    box.innerHTML = ITENS_CHECKLIST.map(it => {
-      if (it.tipo === 'sn') {
-        return '<div class="ck-item" data-ck="' + it.id + '"><p class="ck-q">' + it.texto + '</p>' +
-          '<div class="ck-resp">' +
-          '<button type="button" class="ck-btn sim" data-ck="' + it.id + '" data-v="SIM">✅ SIM</button>' +
-          '<button type="button" class="ck-btn nao" data-ck="' + it.id + '" data-v="NÃO">❌ NÃO</button>' +
-          '</div></div>';
-      }
-      return '<div class="ck-item" data-ck="' + it.id + '"><p class="ck-q">' + it.texto + '</p>' +
-        '<div class="ck-tec">' +
-        '<input type="text" id="tecnico_nome" placeholder="Nome de quem recebe" autocomplete="off" aria-label="Nome de quem recebe o técnico">' +
-        '<input type="text" id="tecnico_tel" placeholder="(00) 00000-0000" maxlength="15" inputmode="tel" autocomplete="off" aria-label="Telefone de quem recebe o técnico">' +
-        '<button type="button" class="ck-btn" id="ck-tec-cliente">👤 É o próprio cliente</button>' +
-        '</div></div>';
-    }).join('');
-  }
-
   function itemOk(it) {
     if (it.tipo === 'sn') return v(it.id) !== '';
     return v('tecnico_nome') !== '' && v('tecnico_tel').replace(/\D/g, '').length >= 10;
   }
   function completo() { return ITENS_CHECKLIST.every(itemOk); }
+  const aberto = () => { const m = $('ck-modal'); return !!m && m.classList.contains('show'); };
 
-  // Redesenha o estado visual a partir dos campos (fonte da verdade)
+  // ── pop-up ──
+  function montarModal() {
+    if ($('ck-modal')) return $('ck-modal');
+    const m = document.createElement('div');
+    m.id = 'ck-modal';
+    m.className = 'ckm-overlay';
+    m.innerHTML =
+      '<div class="ckm-box" role="dialog" aria-modal="true" aria-labelledby="ckm-titulo">' +
+        '<div class="ckm-topo"><div class="ckm-ico">⚠️</div>' +
+        '<div class="ckm-titulo" id="ckm-titulo" tabindex="-1">ANTES DE ENVIAR</div>' +
+        '<div class="ckm-sub">Confirme tudo com o cliente. Sem responder todas as perguntas, a ficha não é enviada.</div></div>' +
+        '<div class="ckm-prog" id="ckm-prog"></div>' +
+        '<div id="ckm-itens"></div>' +
+        '<button type="button" class="ckm-confirmar" id="ckm-confirmar">📤 CONFIRMAR E ENVIAR</button>' +
+        '<button type="button" class="ckm-voltar" id="ckm-voltar">‹ Voltar e revisar</button>' +
+      '</div>';
+    document.body.appendChild(m);
+
+    m.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#ckm-voltar')) { fechar(); return; }
+      if (t.closest('#ckm-confirmar')) { confirmar(); return; }
+      if (t.closest('#ckm-cliente')) {
+        set('tecnico_nome', v('nome'));
+        set('tecnico_tel', mascTel(v('celular')));
+        sincronizarCamposTecnico();
+        ui();
+        return;
+      }
+      const b = t.closest('.ckm-btn[data-ck]');
+      if (b) { set(b.dataset.ck, b.dataset.v); ui(); }
+    });
+    m.addEventListener('input', e => {
+      if (!e.target) return;
+      if (e.target.id === 'ckm_nome') set('tecnico_nome', e.target.value);
+      if (e.target.id === 'ckm_tel') { e.target.value = mascTel(e.target.value); set('tecnico_tel', e.target.value); }
+      ui();
+    });
+    return m;
+  }
+
+  function desenharItens() {
+    $('ckm-itens').innerHTML = ITENS_CHECKLIST.map((it, i) => {
+      const n = '<span class="ckm-n">' + (i + 1) + '</span>';
+      if (it.tipo === 'sn') {
+        const det = it.detalhe ? it.detalhe() : [];
+        return '<div class="ckm-item" data-ck="' + it.id + '"><div class="ckm-q">' + n + '<span>' + esc(it.texto) + '</span></div>' +
+          (det.length ? '<div class="ckm-det">' + det.map(esc).join('<br>') + '</div>' : '') +
+          '<div class="ckm-resp">' +
+          '<button type="button" class="ckm-btn sim" data-ck="' + it.id + '" data-v="SIM">✅ SIM</button>' +
+          '<button type="button" class="ckm-btn nao" data-ck="' + it.id + '" data-v="NÃO">❌ NÃO</button>' +
+          '</div></div>';
+      }
+      return '<div class="ckm-item" data-ck="' + it.id + '"><div class="ckm-q">' + n + '<span>' + esc(it.texto) + '</span></div>' +
+        '<div class="ckm-tec">' +
+        '<input type="text" id="ckm_nome" placeholder="Nome de quem recebe" autocomplete="off" aria-label="Nome de quem recebe o técnico">' +
+        '<input type="text" id="ckm_tel" placeholder="(00) 00000-0000" maxlength="15" inputmode="tel" autocomplete="off" aria-label="Telefone de quem recebe o técnico">' +
+        '<button type="button" class="ckm-btn" id="ckm-cliente">👤 É o próprio cliente</button>' +
+        '</div></div>';
+    }).join('');
+    sincronizarCamposTecnico();
+  }
+
+  function sincronizarCamposTecnico() {
+    const n = $('ckm_nome'), t = $('ckm_tel');
+    if (n) n.value = v('tecnico_nome');
+    if (t) t.value = v('tecnico_tel');
+  }
+
   function ui() {
-    document.querySelectorAll('#checklist-itens .ck-btn[data-ck]').forEach(b =>
-      b.classList.toggle('ativo', v(b.dataset.ck) === b.dataset.v));
+    // marcações Whats/SMS nos campos de telefone
     document.querySelectorAll('.tel-flag').forEach(b => {
       const on = v(b.dataset.hid) === 'SIM';
       b.classList.toggle('ativo', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    if (!$('ck-modal')) return;
+    document.querySelectorAll('#ckm-itens .ckm-btn[data-ck]').forEach(b =>
+      b.classList.toggle('ativo', v(b.dataset.ck) === b.dataset.v));
     ITENS_CHECKLIST.forEach(it => {
-      const el = document.querySelector('.ck-item[data-ck="' + it.id + '"]');
+      const el = document.querySelector('.ckm-item[data-ck="' + it.id + '"]');
       if (el && itemOk(it)) el.classList.remove('pendente');
     });
     const feitos = ITENS_CHECKLIST.filter(itemOk).length, total = ITENS_CHECKLIST.length;
-    const cont = $('checklist-contador');
-    if (cont) {
-      cont.textContent = feitos + ' de ' + total + ' respondidos';
-      cont.classList.toggle('ok', feitos === total);
+    const prog = $('ckm-prog');
+    if (prog) {
+      prog.textContent = feitos === total ? '✅ Tudo respondido — pode enviar' : feitos + ' de ' + total + ' respondidos';
+      prog.classList.toggle('ok', feitos === total);
     }
-    const btn = $('btn-enviar');
-    if (btn) btn.classList.toggle('aguardando-checklist', feitos !== total);
+    const cf = $('ckm-confirmar');
+    if (cf) cf.classList.toggle('pronto', feitos === total);
   }
   window.atualizarChecklistUI = ui;
 
-  // Zera só o checklist (usado ao duplicar/reenviar uma ficha — venda nova, checklist novo)
+  let acaoEnviar = null;
+
+  function abrir(acao) {
+    acaoEnviar = acao;
+    const m = montarModal();
+    desenharItens();
+    document.querySelectorAll('.ckm-item').forEach(el => el.classList.remove('pendente'));
+    ui();
+    m.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    const box = m.querySelector('.ckm-box'); if (box) box.scrollTop = 0;
+    const t = $('ckm-titulo'); if (t) t.focus();
+  }
+  function fechar() {
+    const m = $('ck-modal');
+    if (m) m.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function confirmar() {
+    if (!completo()) {
+      let primeiro = null;
+      ITENS_CHECKLIST.forEach(it => {
+        const el = document.querySelector('.ckm-item[data-ck="' + it.id + '"]');
+        if (!el) return;
+        const falta = !itemOk(it);
+        el.classList.remove('pendente');
+        if (falta) { void el.offsetWidth; el.classList.add('pendente'); if (!primeiro) primeiro = el; }
+      });
+      try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+      if (primeiro && primeiro.scrollIntoView) primeiro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const acao = acaoEnviar;
+    fechar();
+    if (typeof acao === 'function') acao();
+  }
+
   window.zerarChecklist = function () {
     IDS_ZERAR.forEach(id => set(id, ''));
-    document.querySelectorAll('.ck-item').forEach(el => el.classList.remove('pendente'));
+    sincronizarCamposTecnico();
+    document.querySelectorAll('.ckm-item').forEach(el => el.classList.remove('pendente'));
     ui();
   };
   window.checklistCompleto = completo;
 
-  // true = pode enviar. Se faltar algo, destaca em vermelho e rola até o checklist.
-  function checarChecklist() {
-    if (completo()) return true;
-    ITENS_CHECKLIST.forEach(it => {
-      const el = document.querySelector('.ck-item[data-ck="' + it.id + '"]');
-      if (el) el.classList.toggle('pendente', !itemOk(it));
-    });
-    if (typeof showToast === 'function') showToast('Responda todo o checklist antes de enviar', 'error');
-    const card = $('checklist-card');
-    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return false;
-  }
-
   function iniciar() {
-    desenhar();
     ui();
 
+    // 💬 Whats / ✉️ SMS ao lado dos telefones
     document.addEventListener('click', e => {
-      const t = e.target;
-      if (!t || !t.closest) return;
-
-      // 💬 Whats / ✉️ SMS ao lado dos telefones
-      const flag = t.closest('.tel-flag');
-      if (flag) {
-        set(flag.dataset.hid, v(flag.dataset.hid) === 'SIM' ? '' : 'SIM');
-        ui();
-        return;
-      }
-
-      const b = t.closest('#checklist-itens .ck-btn');
-      if (!b) return;
-      if (b.id === 'ck-tec-cliente') {
-        set('tecnico_nome', v('nome'));
-        set('tecnico_tel', mascTel(v('celular')));
-      } else if (b.dataset.ck) {
-        set(b.dataset.ck, b.dataset.v);
-      }
+      const flag = e.target && e.target.closest && e.target.closest('.tel-flag');
+      if (!flag) return;
+      set(flag.dataset.hid, v(flag.dataset.hid) === 'SIM' ? '' : 'SIM');
       ui();
     });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto()) fechar(); });
 
-    const box = $('checklist-itens');
-    if (box) box.addEventListener('input', e => {
-      if (e.target && e.target.id === 'tecnico_tel') e.target.value = mascTel(e.target.value);
-      ui();
-    });
-
-    // Bloqueia o ENVIAR até o checklist estar completo (não bloqueia a edição de uma ficha existente)
+    // ENVIAR abre o pop-up (não bloqueia a edição de uma ficha existente)
     const envio = window.enviarFicha;
     if (typeof envio === 'function' && !envio._ckWrap) {
       const envolvida = function () {
         const editando = (typeof modoEdicao !== 'undefined') && modoEdicao;
-        if (!editando && !checarChecklist()) return;
-        return envio.apply(this, arguments);
+        if (editando) return envio.apply(this, arguments);
+        if (aberto()) return;
+        const args = arguments;
+        abrir(() => envio.apply(window, args));
       };
       envolvida._ckWrap = true;
       window.enviarFicha = envolvida;
@@ -1495,6 +1590,90 @@
   }
 
   document.addEventListener('DOMContentLoaded', iniciar);
+})();
+</script>
+
+<!-- ════════════════════════════════════════════════════════════
+     VERSÃO DO APP + AVISO DE ATUALIZAÇÃO
+     A cada publicação: troque o MESMO número de versão em 4 arquivos —
+       1) index.html: VERSAO_APP (aqui) e as tags ?v= do <head>
+       2) version.json
+       3) sw.js: const VERSAO
+     Dica: "localizar e substituir" do número antigo pelo novo
+     (ex.: 20261214-1 → 20261215-1) no index.html, version.json e sw.js.
+     O app confere o version.json ao abrir, a cada 5 min, ao voltar para
+     a tela e ao voltar a internet; se for diferente, mostra o aviso.
+     Nunca recarrega sozinho (não perde ficha em preenchimento).
+     ════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  const VERSAO_APP = '20261214-1';
+  window.VERSAO_APP = VERSAO_APP;
+  let novaVersao = null;
+
+  function temFichaEmAndamento() {
+    return ['nome', 'cpf', 'cnpj', 'celular', 'rua', 'obs'].some(id => {
+      const e = document.getElementById(id);
+      return e && String(e.value || '').trim();
+    });
+  }
+
+  function aviso(msg, tipo) { if (typeof showToast === 'function') showToast(msg, tipo || 'info'); }
+
+  function mostrarBanner() {
+    if (document.getElementById('banner-versao')) return;
+    const b = document.createElement('div');
+    b.id = 'banner-versao';
+    b.className = 'banner-versao';
+    b.setAttribute('role', 'status');
+    b.innerHTML = '<span>🔄 Nova versão disponível</span>' +
+      '<button type="button" class="bv-atualizar">Atualizar</button>' +
+      '<button type="button" class="bv-depois" aria-label="Depois">✕</button>';
+    b.querySelector('.bv-atualizar').onclick = window.atualizarApp;
+    b.querySelector('.bv-depois').onclick = () => b.remove();
+    document.body.appendChild(b);
+  }
+
+  // Recarrega já buscando os arquivos novos (a URL com ?v= ignora o cache do aparelho)
+  window.atualizarApp = function () {
+    if (temFichaEmAndamento() &&
+        !confirm('Há uma ficha em preenchimento que ainda não foi enviada. Atualizar agora apaga esses dados. Atualizar mesmo assim?')) return;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())).catch(() => {});
+      }
+    } catch (e) {}
+    location.replace(location.pathname + '?v=' + encodeURIComponent(novaVersao || Date.now()));
+  };
+
+  async function verificar(manual) {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const nova = String((j && j.versao) || '').trim();
+      if (nova && nova !== VERSAO_APP) {
+        novaVersao = nova;
+        mostrarBanner();
+        if (manual === true && typeof fecharMaisMenu === 'function') fecharMaisMenu();
+        return true;
+      }
+      if (manual === true) aviso('✅ Você já está na versão mais recente (' + VERSAO_APP + ').', 'success');
+    } catch (e) {
+      if (manual === true) aviso('Não foi possível verificar agora. Tente de novo em instantes.', 'warning');
+    }
+    return false;
+  }
+  window.verificarAtualizacao = verificar;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('versao-app');
+    if (el) el.textContent = 'VENKO · versão ' + VERSAO_APP;
+    setTimeout(verificar, 3000);
+    setInterval(verificar, 5 * 60 * 1000);
+    window.addEventListener('online', verificar);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verificar(); });
+  });
 })();
 </script>
 
