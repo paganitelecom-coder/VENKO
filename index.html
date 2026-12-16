@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261216-1">
+  <link rel="stylesheet" href="css/styles.css?v=20261216-2">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261216-1"></script>
-  <script defer src="js/app.js?v=20261216-1"></script>
-  <script defer src="js/init.js?v=20261216-1"></script>
-  <script defer src="js/simulador.js?v=20261216-1"></script>
+  <script defer src="js/draft.js?v=20261216-2"></script>
+  <script defer src="js/app.js?v=20261216-2"></script>
+  <script defer src="js/init.js?v=20261216-2"></script>
+  <script defer src="js/simulador.js?v=20261216-2"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -1174,6 +1174,7 @@
     <button class="mais-menu-item admin-only" onclick="mudarAbaMais('todas')">👥 Todas as Fichas</button>
     <button class="mais-menu-item admin-only" onclick="mudarAbaMais('usuarios')">⚙️ Usuários</button>
     <button class="mais-menu-item admin-only" onclick="mudarAbaMais('logins')">📍 Logins da Equipe</button>
+    <button class="mais-menu-item" onclick="window.open('treinamento.html', '_blank')">📘 Treinamento do checklist</button>
     <button class="mais-menu-item" onclick="verificarAtualizacao(true)">🔄 Verificar atualização</button>
     <div class="mais-versao" id="versao-app"></div>
     <button class="btn-mais-fechar" onclick="fecharMaisMenu()">Fechar</button>
@@ -1615,14 +1616,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261216-1 → 20261215-1) no index.html, version.json e sw.js.
+     (ex.: 20261216-2 → 20261215-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261216-1';
+  const VERSAO_APP = '20261216-2';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 

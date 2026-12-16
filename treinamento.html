@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist da ficha</title>
+<meta name="claude:search" content="Guia interativo de treinamento para vendedores sobre o checklist obrigatório antes de enviar uma ficha de venda. Mostra o que acontece quando se pula uma pergunta, como fazer cada uma das quatro perguntas, um simulador do pop-up e um quiz de situações. Visual em vermelho e âmbar, em português.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna única de leitura, seções separadas por faixas, blocos interativos em cartões. */
+:root{--bg:#fbf8f4;--card:#fff;--ink:#1c1917;--mute:#5f5a55;--line:#e4ddd5;--red:#c1272d;--amber:#f5a623;--green:#15803d;--warn-bg:#fff4e0;--ok-bg:#e8f5ec;--bad-bg:#fdeaea;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171412;--card:#221e1b;--ink:#f3eee9;--mute:#b5aca4;--line:#3a332e;--red:#ef5a5f;--amber:#f7b84a;--green:#4ade80;--warn-bg:#3a2d14;--ok-bg:#16301f;--bad-bg:#3b1c1d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171412;--card:#221e1b;--ink:#f3eee9;--mute:#b5aca4;--line:#3a332e;--red:#ef5a5f;--amber:#f7b84a;--green:#4ade80;--warn-bg:#3a2d14;--ok-bg:#16301f;--bad-bg:#3b1c1d}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.08rem/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+<style>
+.topo{border-bottom:6px solid var(--amber);background:var(--card)}
+.topo .wrap{padding-top:34px;padding-bottom:30px}
+.tag{display:inline-block;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.topo h1{font-size:clamp(2rem,7vw,3.2rem);font-weight:800;margin:8px 0 12px}
+.topo p{margin:0;max-width:56ch;color:var(--mute);font-size:1.15rem}
+.topo b{color:var(--ink)}
+.ir{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.ir a{padding:10px 14px;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.95rem}
+.ir a:hover{border-color:var(--red)}
+</style>
+<div class="topo"><div class="wrap">
+<span class="tag">Treinamento VENKO</span>
+<h1>Antes de enviar a ficha, confirme com o cliente</h1>
+<p>O checklist leva poucos minutos e evita o token que não chega, a visita perdida do técnico e o cliente irritado. Veja o que ele evita, como responder cada pergunta e treine antes de usar no app.</p>
+<nav class="ir" aria-label="Seções">
+<a href="#porque">1. Por que importa</a><a href="#perguntas">2. As 5 perguntas</a><a href="#treino">3. Treino</a><a href="#quiz">4. Quiz</a>
+</nav>
+</div></div>
+</header>
+
+<main>
+
+<section id="porque">
+<style>
+.sec{padding:44px 0 8px}
+.sec h2{font-size:clamp(1.6rem,5vw,2.1rem);font-weight:800;margin-bottom:10px}
+.sec .lead{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.erros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.erro{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;font-weight:700;line-height:1.25;min-height:64px}
+.erro[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
+.cadeia{margin-top:14px;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--red);border-radius:14px;padding:16px 18px}
+.cadeia h3{font-size:1.15rem;margin-bottom:10px}
+.cadeia ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cadeia li{display:flex;gap:10px;align-items:flex-start}
+.cadeia li span{flex:0 0 26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center;margin-top:2px}
+.cadeia li:last-child{font-weight:700}
+.aviso{margin-top:16px;background:var(--warn-bg);border-radius:14px;padding:14px 16px}
+@media (max-width:420px){.erros{grid-template-columns:1fr}}
+</style>
+<div class="wrap sec">
+<h2>Por que o checklist existe</h2>
+<p class="lead">Um dado errado na ficha parece pequeno na hora da venda. Toque em cada situação para ver o caminho que ela costuma seguir.</p>
+<div class="erros" role="group" aria-label="Situações">
+<button class="erro" data-i="0" aria-pressed="true">📵 Telefone que não recebe SMS</button>
+<button class="erro" data-i="1" aria-pressed="false">✉️ E-mail com erro de digitação</button>
+<button class="erro" data-i="2" aria-pressed="false">🪪 Nome ou CPF diferente do documento</button>
+<button class="erro" data-i="3" aria-pressed="false">📍 Endereço com erro ou sem número</button>
+<button class="erro" data-i="4" aria-pressed="false">🚪 Ninguém definido para receber o técnico</button>
+</div>
+<div class="cadeia" id="cadeia" aria-live="polite"></div>
+<div class="aviso"><b>Responder NÃO não trava o envio.</b> Ela só registra que a conferência não foi feita. O que causa o problema é marcar SIM sem ter conferido.</div>
+</div>
+</section>
+
+<section id="perguntas">
+<style>
+.abas{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x mandatory}
+.aba{flex:0 0 auto;scroll-snap-align:start;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;font-weight:700;white-space:nowrap}
+.aba[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.painel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.painel h3{font-size:1.3rem;margin-bottom:12px}
+.fala{background:var(--warn-bg);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-style:italic}
+.painel h4{margin:16px 0 6px;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.painel ul{margin:0;padding-left:20px}
+.painel li{margin:4px 0}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.duas div{border-radius:12px;padding:12px 14px}
+.duas .s{background:var(--ok-bg)}.duas .n{background:var(--bad-bg)}
+.duas b{display:block;margin-bottom:4px}
+@media (max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<div class="wrap sec">
+<h2>As 5 perguntas e como fazer cada uma</h2>
+<p class="lead">Escolha a pergunta. Cada uma diz o que falar com o cliente e quando responder SIM ou NÃO.</p>
+<div class="abas" role="tablist" aria-label="Perguntas do checklist">
+<button class="aba" role="tab" id="aba0" aria-selected="true" aria-controls="painel" data-i="0">1. Dados</button>
+<button class="aba" role="tab" id="aba1" aria-selected="false" aria-controls="painel" data-i="1">2. Endereço</button>
+<button class="aba" role="tab" id="aba2" aria-selected="false" aria-controls="painel" data-i="2">3. Telefone</button>
+<button class="aba" role="tab" id="aba3" aria-selected="false" aria-controls="painel" data-i="3">4. E-mail</button>
+<button class="aba" role="tab" id="aba4" aria-selected="false" aria-controls="painel" data-i="4">5. Técnico</button>
+</div>
+<div class="painel" id="painel" role="tabpanel" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="treino">
+<style>
+.sim{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--amber);border-radius:18px;padding:18px}
+.sim .exemplo{font-size:.85rem;color:var(--mute);margin:0 0 4px}
+.sim h3{font-size:1.45rem;text-align:center;margin:4px 0 4px}
+.sim .sub{text-align:center;color:var(--mute);margin:0 0 6px;font-size:.98rem}
+.prog{text-align:center;font-weight:700;color:#b45309;margin:10px 0 0}
+.prog.ok{color:var(--green)}
+.item{border:2px solid var(--line);border-radius:14px;padding:14px 12px;margin-top:12px}
+.item.pend{border-color:var(--red);background:var(--bad-bg);animation:tremer .4s}
+@keyframes tremer{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.q{font-weight:700;font-size:1.12rem;line-height:1.3}
+.det{margin-top:6px;color:var(--red);font-weight:600;word-break:break-word}
+.resp{display:flex;gap:10px;margin-top:12px}
+.rb{flex:1;min-height:54px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);font-weight:800;font-size:1.1rem}
+.rb.sim-on{background:var(--green);border-color:var(--green);color:#fff}
+.rb.nao-on{background:var(--amber);border-color:var(--amber);color:#1c1917}
+.tec{display:grid;gap:10px;margin-top:12px}
+.tec input{width:100%;padding:13px;border:2.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600}
+.conf{width:100%;margin-top:16px;min-height:58px;border:0;border-radius:14px;background:#9ca3af;color:#fff;font-weight:800;font-size:1.15rem}
+.conf.pronto{background:var(--green);color:#fff}
+.final{margin-top:14px;padding:14px;border-radius:12px;background:var(--ok-bg);font-weight:600}
+.reiniciar{margin-top:10px;background:none;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600}
+</style>
+<div class="wrap sec">
+<h2>Treine no pop-up</h2>
+<p class="lead">É o mesmo pop-up que abre no app ao tocar em ENVIAR, com um cliente de exemplo. Tente confirmar sem responder tudo e veja o que acontece.</p>
+<div class="sim" id="sim">
+<p class="exemplo">Cliente de exemplo, dados inventados.</p>
+<h3>⚠️ ANTES DE ENVIAR</h3>
+<p class="sub">Confirme tudo com o cliente. Sem responder todas as perguntas, a ficha não é enviada.</p>
+<div class="prog" id="sprog"></div>
+<div id="sitens"></div>
+<button class="conf" id="sconf" type="button">📤 CONFIRMAR E ENVIAR</button>
+<div id="sfinal" hidden></div>
+</div>
+</div>
+</section>
+
+<section id="quiz">
+<style>
+.qz{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.qz .cont{font-weight:700;color:var(--mute);font-size:.9rem}
+.qz h3{font-size:1.25rem;margin:6px 0 12px;line-height:1.3}
+.op{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:8px}
+.op:disabled{cursor:default}
+.op.certa{border-color:var(--green);background:var(--ok-bg)}
+.op.errada{border-color:var(--red);background:var(--bad-bg)}
+.expl{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--warn-bg)}
+.prox{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.nota{font-family:var(--display);font-size:2.4rem;font-weight:800;margin:6px 0}
+</style>
+<div class="wrap sec">
+<h2>Quiz de situações</h2>
+<p class="lead">Situações que acontecem na rua. Escolha o que você faria.</p>
+<div class="qz" id="qz" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="regras">
+<style>
+.regras{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:r}
+.regras li{counter-increment:r;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+.regras li::before{content:counter(r);flex:0 0 30px;height:30px;border-radius:50%;background:var(--amber);color:#1c1917;font-weight:800;display:grid;place-items:center}
+footer{padding:34px 0 60px;color:var(--mute);font-size:.95rem}
+</style>
+<div class="wrap sec">
+<h2>As 5 regras do checklist</h2>
+<p class="lead">Se for guardar só uma página, guarde esta.</p>
+<ol class="regras">
+<li><span><b>Pergunte com o cliente na frente.</b> Leia os dados em voz alta e espere a confirmação.</span></li>
+<li><span><b>Teste o telefone e o e-mail de verdade.</b> É por eles que chega o token de confirmação da compra e da ativação do app Minha Claro.</span></li>
+<li><span><b>Confira o endereço completo.</b> Rua, número, complemento, bairro e CEP, lidos para o cliente.</span></li>
+<li><span><b>Sem responsável pelo técnico, sem envio.</b> Nome e telefone de quem vai receber são obrigatórios.</span></li>
+<li><span><b>Não deu para conferir? Responda NÃO.</b> Resposta honesta fica registrada. SIM sem conferir gera token que não chega e visita perdida.</span></li>
+</ol>
+<footer>Pronto para vender? Volte ao app e use o checklist em cada ficha.</footer>
+</div>
+</section>
+
+</main>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* 1. cadeias de consequência */
+var CADEIAS=[
+{t:'Telefone que não recebe SMS',p:['O token de confirmação da compra é enviado por SMS e não chega ao cliente.','Sem o token, a compra não é confirmada e o cliente também não consegue ativar o app Minha Claro.','A venda fica travada e o vendedor precisa refazer o processo com o cliente.','Se for preciso reagendar, não há como falar com o cliente e a nova data demora.']},
+{t:'E-mail com erro de digitação',p:['O token de confirmação da compra também pode ser enviado por e-mail e não chega ao cliente.','Sem o token, a compra e a ativação do app Minha Claro ficam travadas.','O cliente fica sem acesso aos avisos da contratação.','Compra com transtorno e reagendamento mais difícil, porque não há como confirmar a nova data.']},
+{t:'Nome ou CPF diferente do documento',p:['A ficha segue com o dado errado.','A correção exige contato com o cliente depois da venda.','A instalação pode ficar parada até o cadastro ser corrigido.','A venda demora a se concretizar.']},
+{t:'Endereço com erro ou sem número',p:['A instalação é agendada num endereço incompleto ou errado.','O técnico não encontra o local ou chega ao lugar errado.','A instalação não acontece no dia combinado.','Reagendamento e cliente esperando outra vez.']},
+{t:'Ninguém definido para receber o técnico',p:['No dia, a equipe não sabe quem estará no local nem a quem ligar.','O técnico encontra a porta fechada ou alguém sem autorização.','A instalação não acontece.','Nova visita, novo custo e cliente esperando outra vez.']}
+];
+function mostraCadeia(i){
+ var c=CADEIAS[i];
+ $('#cadeia').innerHTML='<h3>'+esc(c.t)+'</h3><ol>'+c.p.map(function(x,k){return '<li><span>'+(k+1)+'</span><div>'+esc(x)+'</div></li>'}).join('')+'</ol>';
+ $$('.erro').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.i===i))});
+}
+$$('.erro').forEach(function(b){b.addEventListener('click',function(){mostraCadeia(+b.dataset.i)})});
+mostraCadeia(0);
+
+/* 2. perguntas */
+var PERG=[
+{t:'Conferiu nome, CPF e telefone com o cliente?',fala:'“Vou ler seus dados e o senhor me confirma: nome completo, CPF e telefone.”',
+ conf:['Nome igual ao do documento, sem abreviar.','CPF lido em voz alta, número por número.','Telefone lido de volta para o cliente.'],
+ sim:'O cliente ouviu os três dados e confirmou cada um.',nao:'Faltou documento, o cliente ficou em dúvida ou você não leu os dados de volta.'},
+{t:'Conferiu o endereço de instalação com o cliente?',fala:'“O endereço da instalação é este: rua, número, complemento, bairro e CEP. Está certo?”',
+ conf:['Rua, número e complemento lidos em voz alta.','Bairro, cidade e CEP conferidos.','Ponto de referência, se o local for difícil de achar.'],
+ sim:'O cliente ouviu o endereço completo e confirmou.',nao:'Faltou número, complemento ou CEP, ou o cliente ficou em dúvida.'},
+{t:'O telefone recebe SMS e ligação? Testou?',fala:'“Vou mandar uma mensagem agora. O senhor me diz quando chegar.”',
+ conf:['Mande o SMS ou o WhatsApp na hora e espere o cliente ver a mensagem chegar.','Ligue e confirme que o telefone toca.','Toque nos botões 💬 Whats e ✉️ SMS ao lado do número para marcar o que ele realmente tem.'],
+ sim:'Você testou e a mensagem chegou e a ligação tocou.',nao:'Não testou, a mensagem não chegou ou o número não completa ligação.',porque:'É nesse número que chega o token de confirmação da compra e da ativação do app Minha Claro.'},
+{t:'O e-mail é válido? Testou?',fala:'“Pode soletrar o e-mail? Vou mandar um teste e o senhor confere.”',
+ conf:['Peça para soletrar e leia de volta, com arroba e ponto.','Atenção a letras trocadas e domínio errado, como gmial.com.','Envie uma mensagem de teste e o cliente vê chegar.'],
+ sim:'A mensagem de teste chegou na caixa do cliente.',nao:'O cliente não tem e-mail, não conseguiu abrir ou o teste não chegou.',porque:'O token de confirmação da compra também pode ir por e-mail.'},
+{t:'Quem vai receber o técnico? Telefone?',fala:'“No dia da instalação, quem vai estar em casa para receber o técnico? Qual o telefone dessa pessoa?”',
+ conf:['Uma pessoa adulta e de confiança que vai estar no local.','O telefone dela atende no horário da visita.','Se for o próprio cliente, use o botão “É o próprio cliente”.'],
+ sim:'Esta pergunta não tem SIM ou NÃO: nome e telefone são obrigatórios para enviar.',nao:'Sem responsável definido, o app não deixa enviar. Combine com o cliente antes.'}
+];
+function mostraPerg(i){
+ var p=PERG[i];
+ $('#painel').innerHTML='<h3>'+(i+1)+'. '+esc(p.t)+'</h3><p class="fala">'+esc(p.fala)+'</p>'
+ +(p.porque?'<p class="fala" style="font-style:normal"><b>Por que importa:</b> '+esc(p.porque)+'</p>':'')+'<h4>O que conferir</h4><ul>'+p.conf.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'
+ +'<div class="duas"><div class="s"><b>'+(i===4?'Como funciona':'Responda SIM quando')+'</b>'+esc(p.sim)+'</div><div class="n"><b>'+(i===4?'Se não souber':'Responda NÃO quando')+'</b>'+esc(p.nao)+'</div></div>';
+ $$('.aba').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.i===i));b.tabIndex=(+b.dataset.i===i)?0:-1});
+ $('#painel').setAttribute('aria-labelledby','aba'+i);
+}
+$$('.aba').forEach(function(b){
+ b.addEventListener('click',function(){mostraPerg(+b.dataset.i)});
+ b.addEventListener('keydown',function(e){
+  var i=+b.dataset.i,n=null;
+  if(e.key==='ArrowRight')n=(i+1)%5;else if(e.key==='ArrowLeft')n=(i+4)%5;
+  if(n!==null){e.preventDefault();mostraPerg(n);$('#aba'+n).focus()}
+ });
+});
+mostraPerg(0);
+
+/* 3. simulador */
+var EX={end:'Rua Exemplo, 100 — Centro — Cidade Exemplo • 00000-000',nome:'Maria de Souza',cpf:'000.000.000-00',tel:'(51) 90000-0000',whats:true,sms:true,email:'maria@exemplo.com'};
+var SIMITENS=[
+ {id:'a',q:'Conferiu nome, CPF e telefone com o cliente?',d:EX.nome+' • '+EX.cpf+' • '+EX.tel},
+ {id:'e',q:'Conferiu o endereço de instalação com o cliente?',d:EX.end},
+ {id:'b',q:'O telefone recebe SMS e ligação? Testou?',d:'Tel. de Contato: '+EX.tel+' (WhatsApp + SMS)'},
+ {id:'c',q:'O e-mail é válido? Testou?',d:EX.email},
+ {id:'t',q:'Quem vai receber o técnico? Telefone?',tec:true}
+];
+var R={},TEC={nome:'',tel:''},finalizado=false;
+function maskTel(x){var d=String(x).replace(/\D/g,'').slice(0,11);
+ if(d.length>10)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+ if(d.length>6)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+ if(d.length>2)return '('+d.slice(0,2)+') '+d.slice(2);
+ return d?'('+d:''}
+function okItem(it){return it.tec?(TEC.nome.trim()!==''&&TEC.tel.replace(/\D/g,'').length>=10):!!R[it.id]}
+function todos(){return SIMITENS.every(okItem)}
+function desenhaSim(){
+ $('#sitens').innerHTML=SIMITENS.map(function(it,i){
+  if(it.tec)return '<div class="item" data-id="t"><div class="q">'+(i+1)+'. '+esc(it.q)+'</div><div class="tec"><input id="tnome" placeholder="Nome de quem recebe" aria-label="Nome de quem recebe o técnico" autocomplete="off"><input id="ttel" placeholder="(00) 00000-0000" inputmode="tel" maxlength="15" aria-label="Telefone de quem recebe o técnico" autocomplete="off"><button type="button" class="rb" id="tcli">👤 É o próprio cliente</button></div></div>';
+  return '<div class="item" data-id="'+it.id+'"><div class="q">'+(i+1)+'. '+esc(it.q)+'</div><div class="det">'+esc(it.d)+'</div><div class="resp"><button type="button" class="rb" data-id="'+it.id+'" data-v="SIM">✅ SIM</button><button type="button" class="rb" data-id="'+it.id+'" data-v="NÃO">❌ NÃO</button></div></div>';
+ }).join('');
+ $('#tnome').value=TEC.nome;$('#ttel').value=TEC.tel;
+ atualizaSim();
+}
+function atualizaSim(){
+ $$('#sitens .rb[data-v]').forEach(function(b){
+  var on=R[b.dataset.id]===b.dataset.v;
+  b.classList.toggle('sim-on',on&&b.dataset.v==='SIM');
+  b.classList.toggle('nao-on',on&&b.dataset.v==='NÃO');
+ });
+ SIMITENS.forEach(function(it){var el=$('.item[data-id="'+it.id+'"]');if(el&&okItem(it))el.classList.remove('pend')});
+ var n=SIMITENS.filter(okItem).length;
+ var p=$('#sprog');var T=SIMITENS.length;p.textContent=n===T?'✅ Tudo respondido, pode enviar':n+' de '+T+' respondidos';p.classList.toggle('ok',n===T);
+ $('#sconf').classList.toggle('pronto',n===T);
+}
+$('#sitens').addEventListener('click',function(e){
+ var b=e.target.closest('.rb[data-v]');
+ if(b){R[b.dataset.id]=b.dataset.v;atualizaSim();return}
+ if(e.target.closest('#tcli')){TEC.nome=EX.nome;TEC.tel=EX.tel;$('#tnome').value=TEC.nome;$('#ttel').value=TEC.tel;atualizaSim()}
+});
+$('#sitens').addEventListener('input',function(e){
+ if(e.target.id==='tnome')TEC.nome=e.target.value;
+ if(e.target.id==='ttel'){e.target.value=maskTel(e.target.value);TEC.tel=e.target.value}
+ atualizaSim();
+});
+$('#sconf').addEventListener('click',function(){
+ if(!todos()){
+  var primeiro=null;
+  SIMITENS.forEach(function(it){var el=$('.item[data-id="'+it.id+'"]');el.classList.remove('pend');
+   if(!okItem(it)){void el.offsetWidth;el.classList.add('pend');if(!primeiro)primeiro=el}});
+  if(primeiro&&primeiro.scrollIntoView)primeiro.scrollIntoView({behavior:'smooth',block:'center'});
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+  return;
+ }
+ var nao=SIMITENS.filter(function(it){return R[it.id]==='NÃO'}).length;
+ var f=$('#sfinal');f.hidden=false;f.className='final';
+ f.innerHTML='Ficha enviada no treino. '+(nao?'Você marcou '+nao+' resposta(s) NÃO. Ela fica registrada na ficha, mas o ideal é resolver a pendência com o cliente antes de enviar.':'Todas as respostas foram SIM.')+'<br><button type="button" class="reiniciar" id="sreset">Treinar de novo</button>';
+});
+document.addEventListener('click',function(e){
+ if(e.target&&e.target.id==='sreset'){R={};TEC={nome:'',tel:''};$('#sfinal').hidden=true;desenhaSim()}
+});
+desenhaSim();
+
+/* 4. quiz */
+var QZ=[
+{q:'O cliente não está com o documento e você não conseguiu conferir o CPF. O que marcar na pergunta 1?',o:['SIM, para não atrasar a venda.','NÃO, e confirmar o CPF com o cliente depois.','Deixar sem resposta e enviar assim mesmo.'],c:1,
+ e:'NÃO é uma resposta válida e fica registrada. SIM sem conferir esconde o risco, e o app não envia com pergunta em branco.'},
+{q:'Você mandou o SMS de teste e o cliente diz que não chegou. E agora?',o:['Marcar SIM, deve ser demora da operadora.','Conferir o número com o cliente, tentar de novo e, se não chegar, marcar NÃO.','Apagar o telefone e usar só o e-mail.'],c:1,
+ e:'Sem SMS, o token de confirmação da compra e da ativação do app Minha Claro não chega. Confira o número e tente de novo; se continuar falhando, a resposta honesta é NÃO, e vale pedir outro número ao cliente.'},
+{q:'O cliente mora sozinho e vai estar no trabalho no dia da instalação. Quem entra como responsável pelo técnico?',o:['O próprio cliente, mesmo sem estar em casa.','Uma pessoa de confiança que ele indicar, com o telefone dela.','Deixar para combinar depois da venda.'],c:1,
+ e:'O técnico precisa de alguém no local e de um telefone que atenda. Registre o nome e o telefone dessa pessoa.'},
+{q:'A fila está grande e um colega diz que o checklist é só burocracia. Qual a melhor atitude?',o:['Marcar tudo SIM e enviar rápido.','Fazer as perguntas com o cliente e responder NÃO onde não deu para conferir.','Pedir para o colega marcar as respostas por você.'],c:1,
+ e:'A conferência evita a visita perdida, que custa muito mais do que alguns minutos. E só quem falou com o cliente sabe o que foi conferido.'}
+];
+var qi=0,pts=0,resp=false;
+function desenhaQuiz(){
+ var box=$('#qz');
+ if(qi>=QZ.length){
+  var msg=pts===4?'Você domina o checklist.':(pts>=2?'Bom caminho. Reveja as perguntas em que errou.':'Releia as cinco perguntas antes de vender.');
+  box.innerHTML='<div class="cont">Resultado</div><div class="nota">'+pts+' de '+QZ.length+'</div><p>'+msg+'</p><button class="prox" id="qrein" type="button">Refazer o quiz</button>';
+  return;
+ }
+ var q=QZ[qi];resp=false;
+ box.innerHTML='<div class="cont">Situação '+(qi+1)+' de '+QZ.length+'</div><h3>'+esc(q.q)+'</h3>'
+  +q.o.map(function(t,k){return '<button type="button" class="op" data-k="'+k+'">'+esc(t)+'</button>'}).join('')+'<div id="qexp"></div>';
+}
+$('#qz').addEventListener('click',function(e){
+ if(e.target.id==='qrein'){qi=0;pts=0;desenhaQuiz();return}
+ if(e.target.id==='qprox'){qi++;desenhaQuiz();return}
+ var b=e.target.closest('.op');if(!b||resp)return;
+ resp=true;var q=QZ[qi],k=+b.dataset.k;
+ if(k===q.c)pts++;
+ $$('.op').forEach(function(x){x.disabled=true;var n=+x.dataset.k;if(n===q.c)x.classList.add('certa');else if(n===k)x.classList.add('errada')});
+ $('#qexp').innerHTML='<div class="expl"><b>'+(k===q.c?'Certo. ':'Não foi essa. ')+'</b>'+esc(q.e)+'</div><button type="button" class="prox" id="qprox">'+(qi===QZ.length-1?'Ver resultado':'Próxima situação')+'</button>';
+ $('#qprox').focus();
+});
+desenhaQuiz();
+})();
+</script>
+</body>
+</html>
