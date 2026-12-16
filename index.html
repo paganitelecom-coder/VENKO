@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261214-2">
+  <link rel="stylesheet" href="css/styles.css?v=20261216-1">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261214-2"></script>
-  <script defer src="js/app.js?v=20261214-2"></script>
-  <script defer src="js/init.js?v=20261214-2"></script>
-  <script defer src="js/simulador.js?v=20261214-2"></script>
+  <script defer src="js/draft.js?v=20261216-1"></script>
+  <script defer src="js/app.js?v=20261216-1"></script>
+  <script defer src="js/init.js?v=20261216-1"></script>
+  <script defer src="js/simulador.js?v=20261216-1"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -861,6 +861,7 @@
     <!-- ✅ CHECKLIST OBRIGATÓRIO — aparece como POP-UP ao tocar em ENVIAR (script no fim do arquivo).
          Os campos abaixo guardam as respostas; os ids são os nomes das colunas da ficha. -->
     <input type="hidden" id="ck_dados_conferidos">
+    <input type="hidden" id="ck_endereco_conferido">
     <input type="hidden" id="ck_tel_testado">
     <input type="hidden" id="ck_email_testado">
     <input type="hidden" id="tecnico_nome">
@@ -1395,6 +1396,12 @@
   const ITENS_CHECKLIST = [
     { id: 'ck_dados_conferidos', tipo: 'sn', texto: 'Conferiu nome, CPF e telefone com o cliente?',
       detalhe: () => [[v('nome'), v('cpf') || v('cnpj'), v('celular')].filter(Boolean).join(' • ') || '⚠️ Nome, CPF e telefone não preenchidos'] },
+    { id: 'ck_endereco_conferido', tipo: 'sn', texto: 'Conferiu o endereço de instalação com o cliente?',
+      detalhe: () => {
+        const rua = [v('rua'), v('numero')].filter(Boolean).join(', ');
+        const l = [rua, v('complemento'), v('bairro'), [v('cidade'), v('cep')].filter(Boolean).join(' • ')].filter(Boolean).join(' — ');
+        return [l || '⚠️ Endereço não preenchido'];
+      } },
     { id: 'ck_tel_testado', tipo: 'sn', texto: 'O telefone recebe SMS e ligação? Testou?',
       detalhe: () => {
         const l = [];
@@ -1406,7 +1413,7 @@
       detalhe: () => [v('email') || '⚠️ E-mail não preenchido'] },
     { id: 'tecnico', tipo: 'tecnico', texto: 'Quem vai receber o técnico? Telefone?' }
   ];
-  const IDS_ZERAR = ['ck_dados_conferidos', 'ck_tel_testado', 'ck_email_testado', 'tecnico_nome', 'tecnico_tel'];
+  const IDS_ZERAR = ['ck_dados_conferidos', 'ck_endereco_conferido', 'ck_tel_testado', 'ck_email_testado', 'tecnico_nome', 'tecnico_tel'];
 
   const $ = id => document.getElementById(id);
   const v = id => { const e = $(id); return e ? String(e.value || '').trim() : ''; };
@@ -1608,14 +1615,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261214-2 → 20261215-1) no index.html, version.json e sw.js.
+     (ex.: 20261216-1 → 20261215-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261214-2';
+  const VERSAO_APP = '20261216-1';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
