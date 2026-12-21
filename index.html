@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261217-1">
+  <link rel="stylesheet" href="css/styles.css?v=20261221-1">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261217-1"></script>
-  <script defer src="js/app.js?v=20261217-1"></script>
-  <script defer src="js/init.js?v=20261217-1"></script>
-  <script defer src="js/simulador.js?v=20261217-1"></script>
+  <script defer src="js/draft.js?v=20261221-1"></script>
+  <script defer src="js/app.js?v=20261221-1"></script>
+  <script defer src="js/init.js?v=20261221-1"></script>
+  <script defer src="js/simulador.js?v=20261221-1"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -333,7 +333,7 @@
     .ag-acoes { flex-wrap: wrap; justify-content: flex-end; }
 
     /* Data de Instalação: só admin edita */
-    #data_instalacao:disabled { opacity: .6; cursor: not-allowed; }
+    #data_instalacao:disabled, #contrato:disabled { opacity: .6; cursor: not-allowed; }
 
     /* Atalho para o site de consulta de cobertura */
     .btn-cobertura {
@@ -519,6 +519,10 @@
             <label>Data de Instalação <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(admin)</span></label>
             <input type="text" id="data_instalacao" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this)" aria-label="Data de instalação (somente administradores editam)">
           </div>
+        </div>
+        <div>
+          <label>Contrato <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(admin)</span></label>
+          <input type="text" id="contrato" placeholder="Nº do contrato" maxlength="40" oninput="atualizarProgresso()" aria-label="Contrato (somente administradores editam)" autocomplete="off">
         </div>
       </div>
     </div>
@@ -1647,6 +1651,27 @@
 })();
 </script>
 
+<!-- CONTRATO: só administrador edita. Trava o campo para quem não é admin
+     (acompanha o selo de perfil do topo). A garantia real é o servidor
+     (Code.gs descarta "contrato" se quem enviou não for admin). -->
+<script>
+(function () {
+  function travar() {
+    const c = document.getElementById('contrato'), b = document.getElementById('role-badge');
+    if (!c || !b) return;
+    const ehAdmin = /admin/i.test(b.textContent || '');
+    c.disabled = !ehAdmin;
+    c.title = ehAdmin ? '' : 'Somente administradores preenchem o contrato';
+    if (!ehAdmin) c.value = '';
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = document.getElementById('role-badge');
+    if (b) new MutationObserver(travar).observe(b, { childList: true, characterData: true, subtree: true });
+    travar();
+  });
+})();
+</script>
+
 <!-- ════════════════════════════════════════════════════════════
      VERSÃO DO APP + AVISO DE ATUALIZAÇÃO
      A cada publicação: troque o MESMO número de versão em 4 arquivos —
@@ -1654,14 +1679,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261217-1 → 20261218-1) no index.html, version.json e sw.js.
+     (ex.: 20261221-1 → 20261218-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261217-1';
+  const VERSAO_APP = '20261221-1';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
