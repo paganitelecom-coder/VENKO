@@ -844,6 +844,14 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
       dataInstEl.title = 'Apenas administradores podem definir a data de instalação.';
     }
 
+    // Contrato: só administradores preenchem.
+    const contratoEl = document.getElementById('contrato');
+    if (contratoEl && session.role !== 'admin') {
+      contratoEl.disabled = true;
+      contratoEl.placeholder = 'Preenchido pelo admin';
+      contratoEl.title = 'Apenas administradores podem preencher o contrato.';
+    }
+
     atualizarProgresso();
     atualizarBadgeFila();
     irParaEtapa(1);
@@ -1088,6 +1096,7 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
       vendedor: up(vl('vendedor')), status: statusFicha,
       criar_hp: document.getElementById('criar_hp')?.value || '',
       data_instalacao: vl('data_instalacao'),
+      contrato: session.role === 'admin' ? up(vl('contrato')) : '',   // só admin preenche (servidor também confere)
       nome: up(vl('nome')), cpf: vl('cpf'), cnpj: vl('cnpj'),
       nascimento: fmtData(nascStr), mae: up(vl('mae')),
       celular: vl('celular'), sms: vl('sms'), email: up(vl('email')),
@@ -1119,6 +1128,7 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
 
     // Valor Promocional: propositalmente FORA de fichaAtual — não vai para
     // Sheets, localStorage, fila de reenvio nem Excel. Só entra no texto.
+    const contratoLine = fichaAtual.contrato ? `\nContrato: ${fichaAtual.contrato}` : '';
     const instLine   = fichaAtual.data_instalacao ? `\nData de Instalacao: ${fichaAtual.data_instalacao}` : '';
     const valorPromo = up(vl('valor_promocional'));
     const promoLine  = valorPromo ? `\nValor 6 Meses: ${valorPromo}` : '';
@@ -1152,7 +1162,7 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     const txt =
 `FICHA CADASTRAL VENKO
 Status: ${fichaAtual.status}
-Criar HP: ${fichaAtual.criar_hp || '—'}${instLine}
+Criar HP: ${fichaAtual.criar_hp || '—'}${contratoLine}${instLine}
 
 DADOS PESSOAIS
 Nome: ${fichaAtual.nome}
@@ -1734,11 +1744,11 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     if (btnCk) btnCk.style.display = '';
     fichaAtual = f;
     checkinCoords = f.checkin_lat ? { lat: f.checkin_lat, lng: f.checkin_lng } : null;
-    const map = ['vendedor','status','data_instalacao','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs','tel1_whatsapp','tel1_sms','tel2_whatsapp','tel2_sms'];
+    const map = ['vendedor','status','data_instalacao','contrato','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs','tel1_whatsapp','tel1_sms','tel2_whatsapp','tel2_sms'];
     map.forEach(k => {
       const el = document.getElementById(k);
       if (!el) return;
-      if ((k === 'status' || k === 'data_instalacao') && session.role !== 'admin') return;
+      if ((k === 'status' || k === 'data_instalacao' || k === 'contrato') && session.role !== 'admin') return;
       if (k === 'periodo') garantirOpcaoPeriodo(f[k]);
       el.value = f[k]||'';
     });
@@ -2594,14 +2604,14 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     const lista = ctx === 'todas' ? fichas
       : fichas.filter(f => session.role==='admin' || f.username_vendedor===session.username);
     if (!lista.length) { showToast('⚠️ Nenhuma ficha para exportar','warning'); return; }
-    const cols = ['data_cadastro','vendedor','status','criar_hp','data_instalacao','nome','cpf','cnpj','nascimento','mae',
+    const cols = ['data_cadastro','vendedor','status','criar_hp','contrato','data_instalacao','nome','cpf','cnpj','nascimento','mae',
       'celular','tel1_whatsapp','tel1_sms','sms','tel2_whatsapp','tel2_sms','email',
       'rua','numero','complemento','bairro','cidade','cep',
       'promocao','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo',
       'mensalidade','debito','periodo',
       'tecnico_nome','tecnico_tel','ck_dados_conferidos','ck_tel_testado','ck_email_testado',
       'obs','checkin_url'];
-    const headers = ['Data','Vendedor','Status','Criar HP','Data de Instalação','Nome','CPF','CNPJ','Nascimento','Mãe',
+    const headers = ['Data','Vendedor','Status','Criar HP','Contrato','Data de Instalação','Nome','CPF','CNPJ','Nascimento','Mãe',
       'Tel. de Contato','Tel. 1 WhatsApp','Tel. 1 SMS','Tel. de Contato 2','Tel. 2 WhatsApp','Tel. 2 SMS','E-mail',
       'Rua','Número','Complemento','Bairro','Cidade','CEP',
       'Promoção','Banda Larga','Mesh','Controle','Pós','Dep. Grátis','Dep. Pago','Portabilidade','TV','Ponto Adicional','Fixo',
@@ -3213,6 +3223,7 @@ function renderDashboardFaltasAdiantamentos() {
         </div>
         ${linha('Vendedor', vl('vendedor'))}
         ${linha('Status', statusTxt)}
+        ${vl('contrato') ? linha('Contrato', vl('contrato')) : ''}
         ${vl('data_instalacao') ? linha('Data de Instalação', vl('data_instalacao')) : ''}
         ${linha('Nome', vl('nome'))}
         ${linha('CPF', vl('cpf'))}
@@ -3302,11 +3313,11 @@ function renderDashboardFaltasAdiantamentos() {
   let fichaEditOriginal = null;
 
   function preencherFormularioComFicha(f) {
-    const map = ['vendedor','status','data_instalacao','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs','tel1_whatsapp','tel1_sms','tel2_whatsapp','tel2_sms','ck_dados_conferidos','ck_tel_testado','ck_email_testado','tecnico_nome','tecnico_tel'];
+    const map = ['vendedor','status','data_instalacao','contrato','nome','cpf','cnpj','celular','sms','email','mae','rua','numero','complemento','bairro','cidade','cep','plano_banda','plano_mesh','plano_controle','plano_pos','dep_gratis','dep_pago','portabilidade','plano_tv','ponto_adicional','plano_fixo','mensalidade','debito','periodo','obs','tel1_whatsapp','tel1_sms','tel2_whatsapp','tel2_sms','ck_dados_conferidos','ck_tel_testado','ck_email_testado','tecnico_nome','tecnico_tel'];
     map.forEach(k => {
       const el = document.getElementById(k);
       if (!el) return;
-      if ((k === 'status' || k === 'data_instalacao') && session.role !== 'admin') return;
+      if ((k === 'status' || k === 'data_instalacao' || k === 'contrato') && session.role !== 'admin') return;
       if (k === 'periodo') garantirOpcaoPeriodo(f[k]);
       el.value = f[k] || '';
     });
