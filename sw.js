@@ -4,7 +4,7 @@
 // index.html (VERSAO_APP e as tags ?v=) e do version.json. Use "localizar e
 // substituir" nos 4 arquivos (ex.: 20261216-2 → 20261213-1). Trocar o número
 // faz o aparelho descartar o cache antigo.
-const VERSAO = '20261221-1';
+const VERSAO = '20261226-1';
 const CACHE_NAME = 'venko-cache-' + VERSAO;
 
 // Quanto tempo esperar a internet antes de abrir a cópia guardada (sinal ruim em campo).
@@ -18,6 +18,8 @@ const ARQUIVOS_CACHE = [
   './js/draft.js',
   './js/app.js',
   './js/init.js',
+  './js/simulador.js',
+  './treinamento.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

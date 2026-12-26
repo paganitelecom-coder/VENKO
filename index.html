@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VENKO – Ficha de Vendas</title>
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#C1272D">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Ficha de vendas VENKO — cadastro, precificação e envio de propostas.">
 
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261221-1">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-1">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261221-1"></script>
-  <script defer src="js/app.js?v=20261221-1"></script>
-  <script defer src="js/init.js?v=20261221-1"></script>
-  <script defer src="js/simulador.js?v=20261221-1"></script>
+  <script defer src="js/draft.js?v=20261226-1"></script>
+  <script defer src="js/app.js?v=20261226-1"></script>
+  <script defer src="js/init.js?v=20261226-1"></script>
+  <script defer src="js/simulador.js?v=20261226-1"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -411,6 +411,39 @@
     .banner-versao .bv-atualizar { background: #fff; color: #000; }
     .banner-versao .bv-depois { background: rgba(255,255,255,.2); color: #fff; padding: 8px 10px; }
     .mais-versao { text-align: center; font-size: .68rem; color: var(--muted); margin: 10px 0 2px; }
+
+    /* ═══ ETAPA 1 — ganhos rápidos (só apresentação; nenhuma regra de preço/negócio) ═══ */
+    @media (max-width: 820px) {
+      input, select, textarea { font-size: 16px !important; } /* evita zoom automático do iPhone */
+    }
+    /* alvos de toque ≥ 44px */
+    .pill-btn, .hp-btn, .filtro-btn, .btn-atualizar, .btn-logout, .btn-dark-toggle,
+    .btn-limpar-ficha, .wizard-step-item, .tel-flag { min-height: 44px; }
+    .qtd-stepper button { width: 48px; height: 44px; }
+    .clear-btn { min-width: 36px; min-height: 36px; }
+    .pill-btn { font-size: .78rem !important; }
+    /* textos pequenos demais → mínimo 12px */
+    .plano-total-chip { font-size: .75rem; }
+    .plano-total-lbl  { font-size: .75rem; }
+    .plano-total-vazio { font-size: .78rem; }
+    /* navegação do formulário fixa, acima da barra inferior; total do plano empilha acima dela */
+    .wizard-nav {
+      position: sticky; bottom: calc(68px + env(safe-area-inset-bottom));
+      z-index: 25; padding: 8px 0; margin: 4px 0 12px;
+      background: linear-gradient(to top, var(--bg, #fff) 70%, rgba(255,255,255,0));
+    }
+    .btn-wizard-voltar, .btn-wizard-avancar { min-height: 48px; font-size: .9rem; }
+    .plano-total { bottom: calc(68px + 64px + env(safe-area-inset-bottom)); }
+    #btn-enviar {
+      position: sticky; bottom: calc(68px + 64px + env(safe-area-inset-bottom)); z-index: 24;
+    }
+    /* aviso (toast) acima da barra inferior e dos modais */
+    #toast { bottom: calc(76px + env(safe-area-inset-bottom)); right: 12px; left: 12px; margin: 0 auto; z-index: 10001; }
+    #banner-rascunho button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    @media (min-width: 821px) {
+      .wizard-nav, .plano-total, #btn-enviar { bottom: 12px; }
+      #toast { left: auto; right: 20px; margin: 0; }
+    }
   </style>
 </head>
 <body>
@@ -493,11 +526,11 @@
       <div class="card-body">
         <div class="grid row-2">
           <div>
-            <label>Vendedor Responsável</label>
+            <label for="vendedor">Vendedor Responsável</label>
             <input type="text" id="vendedor" class="campo-tabela" placeholder="Nome do vendedor" readonly tabindex="-1" title="Preenchido automaticamente com o usuário logado" aria-label="Nome do vendedor (preenchido automaticamente)">
           </div>
-          <div>
-            <label>Status da Instalação</label>
+          <div class="admin-only">
+            <label for="status">Status da Instalação</label>
             <select id="status" onchange="atualizarProgresso()" aria-label="Status da ficha">
               <option value="Agendada">📅 Agendada</option>
               <option value="Instalada">✅ Instalada</option>
@@ -515,13 +548,13 @@
             </div>
             <input type="hidden" id="criar_hp" value="">
           </div>
-          <div>
-            <label>Data de Instalação <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(admin)</span></label>
+          <div class="admin-only">
+            <label for="data_instalacao">Data de Instalação <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(admin)</span></label>
             <input type="text" id="data_instalacao" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this)" aria-label="Data de instalação (somente administradores editam)">
           </div>
         </div>
-        <div>
-          <label>Contrato <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(admin)</span></label>
+        <div class="admin-only">
+          <label for="contrato">Contrato <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(admin)</span></label>
           <input type="text" id="contrato" placeholder="Nº do contrato" maxlength="40" oninput="atualizarProgresso()" aria-label="Contrato (somente administradores editam)" autocomplete="off">
         </div>
       </div>
@@ -532,37 +565,37 @@
       <div class="card-header">👤 Dados Pessoais</div>
       <div class="card-body">
         <div>
-          <label>Nome Completo</label>
+          <label for="nome">Nome Completo</label>
           <div class="input-wrap">
-            <input type="text" id="nome" placeholder="Nome completo do cliente" oninput="atualizarProgresso()" aria-label="Nome completo do cliente">
+            <input type="text" id="nome" placeholder="Nome completo do cliente" oninput="atualizarProgresso()" aria-label="Nome completo do cliente" autocomplete="off">
             <button class="clear-btn" onclick="limparCampo('nome')" tabindex="-1">✕</button>
           </div>
         </div>
         <div>
-          <label>CPF</label>
+          <label for="cpf">CPF</label>
           <div class="input-wrap">
-            <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" oninput="atualizarProgresso()" aria-label="CPF">
+            <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" oninput="atualizarProgresso()" aria-label="CPF" inputmode="numeric" autocomplete="off">
             <button class="clear-btn" onclick="limparCampo('cpf')" tabindex="-1">✕</button>
           </div>
           <div class="cpf-msg" id="cpf-msg">CPF inválido — confira os números.</div>
           <div class="cpf-aviso" id="cpf-aviso" role="status"></div>
         </div>
         <div>
-          <label>CNPJ <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(pessoa jurídica)</span></label>
+          <label for="cnpj">CNPJ <span style="font-weight:400;color:var(--muted);font-size:.72rem;">(pessoa jurídica)</span></label>
           <div class="input-wrap">
-            <input type="text" id="cnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="atualizarProgresso()" aria-label="CNPJ">
+            <input type="text" id="cnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="atualizarProgresso()" aria-label="CNPJ" inputmode="numeric" autocomplete="off">
             <button class="clear-btn" onclick="limparCampo('cnpj')" tabindex="-1">✕</button>
           </div>
         </div>
         <div>
-          <label>Data de Nascimento</label>
-          <input type="text" id="nascimento" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this);atualizarProgresso()" aria-label="Data de nascimento">
+          <label for="nascimento">Data de Nascimento</label>
+          <input type="text" id="nascimento" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this);atualizarProgresso()" aria-label="Data de nascimento" inputmode="numeric" autocomplete="off">
         </div>
         <div>
-          <label>Tel. de Contato</label>
+          <label for="celular">Tel. de Contato</label>
           <div class="tel-linha">
             <div class="input-wrap">
-              <input type="text" id="celular" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Telefone de contato">
+              <input type="text" id="celular" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Telefone de contato" inputmode="tel" autocomplete="off">
               <button class="clear-btn" onclick="limparCampo('celular')" tabindex="-1">✕</button>
             </div>
             <button type="button" class="tel-flag" data-hid="tel1_whatsapp" aria-pressed="false" title="Este número tem WhatsApp">💬 Whats</button>
@@ -570,10 +603,10 @@
           </div>
         </div>
         <div>
-          <label>Tel. de Contato 2</label>
+          <label for="sms">Tel. de Contato 2</label>
           <div class="tel-linha">
             <div class="input-wrap">
-              <input type="text" id="sms" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Telefone de contato 2">
+              <input type="text" id="sms" placeholder="(00) 00000-0000" maxlength="15" oninput="atualizarProgresso()" aria-label="Telefone de contato 2" inputmode="tel" autocomplete="off">
               <button class="clear-btn" onclick="limparCampo('sms')" tabindex="-1">✕</button>
             </div>
             <button type="button" class="tel-flag" data-hid="tel2_whatsapp" aria-pressed="false" title="Este número tem WhatsApp">💬 Whats</button>
@@ -581,16 +614,16 @@
           </div>
         </div>
         <div>
-          <label>Nome da Mãe</label>
+          <label for="mae">Nome da Mãe</label>
           <div class="input-wrap">
-            <input type="text" id="mae" placeholder="Nome completo da mãe" oninput="atualizarProgresso()" aria-label="Nome completo da mãe">
+            <input type="text" id="mae" placeholder="Nome completo da mãe" oninput="atualizarProgresso()" aria-label="Nome completo da mãe" autocomplete="off">
             <button class="clear-btn" onclick="limparCampo('mae')" tabindex="-1">✕</button>
           </div>
         </div>
         <div>
-          <label>E-mail</label>
+          <label for="email">E-mail</label>
           <div class="input-wrap">
-            <input type="email" id="email" placeholder="email@exemplo.com" oninput="atualizarProgresso()" aria-label="E-mail">
+            <input type="email" id="email" placeholder="email@exemplo.com" oninput="atualizarProgresso()" aria-label="E-mail" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
             <button class="clear-btn" onclick="limparCampo('email')" tabindex="-1">✕</button>
           </div>
         </div>
@@ -610,15 +643,15 @@
       <div class="card-body">
         <div class="grid row-2">
           <div>
-            <label>CEP</label>
+            <label for="cep">CEP</label>
             <div class="input-wrap">
-              <input type="text" id="cep" placeholder="00000-000" maxlength="9" oninput="onCepInput()" aria-label="CEP">
+              <input type="text" id="cep" placeholder="00000-000" maxlength="9" oninput="onCepInput()" aria-label="CEP" inputmode="numeric" autocomplete="off">
               <button class="clear-btn" onclick="limparCampo('cep')" tabindex="-1">✕</button>
             </div>
             <div class="cep-status" id="cep-status"></div>
           </div>
           <div>
-            <label>Cidade</label>
+            <label for="cidade">Cidade</label>
             <div class="input-wrap">
               <input type="text" id="cidade" name="cidade-ficha-venko" placeholder="CIDADE" oninput="onCidadeInput()" style="text-transform:uppercase;" aria-label="Cidade" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
               <button class="clear-btn" onclick="limparCampo('cidade');buscarPreco()" tabindex="-1">✕</button>
@@ -627,31 +660,31 @@
         </div>
         <div class="grid row-3">
           <div>
-            <label>Rua / Logradouro</label>
+            <label for="rua">Rua / Logradouro</label>
             <div class="input-wrap">
-              <input type="text" id="rua" placeholder="Nome da rua" oninput="atualizarProgresso()" aria-label="Nome da rua">
+              <input type="text" id="rua" placeholder="Nome da rua" oninput="atualizarProgresso()" aria-label="Nome da rua" autocomplete="off">
               <button class="clear-btn" onclick="limparCampo('rua')" tabindex="-1">✕</button>
             </div>
           </div>
           <div>
-            <label>Número</label>
+            <label for="numero">Número</label>
             <div class="input-wrap">
-              <input type="text" id="numero" placeholder="Nº" oninput="atualizarProgresso()" aria-label="Número do endereço">
+              <input type="text" id="numero" placeholder="Nº" oninput="atualizarProgresso()" aria-label="Número do endereço" inputmode="numeric" autocomplete="off">
               <button class="clear-btn" onclick="limparCampo('numero')" tabindex="-1">✕</button>
             </div>
           </div>
           <div>
-            <label>Complemento</label>
+            <label for="complemento">Complemento</label>
             <div class="input-wrap">
-              <input type="text" id="complemento" placeholder="Apto, bloco..." oninput="atualizarProgresso()" aria-label="Complemento do endereço">
+              <input type="text" id="complemento" placeholder="Apto, bloco..." oninput="atualizarProgresso()" aria-label="Complemento do endereço" autocomplete="off">
               <button class="clear-btn" onclick="limparCampo('complemento')" tabindex="-1">✕</button>
             </div>
           </div>
         </div>
         <div>
-          <label>Bairro</label>
+          <label for="bairro">Bairro</label>
           <div class="input-wrap">
-            <input type="text" id="bairro" placeholder="Bairro" oninput="atualizarProgresso()" aria-label="Bairro">
+            <input type="text" id="bairro" placeholder="Bairro" oninput="atualizarProgresso()" aria-label="Bairro" autocomplete="off">
             <button class="clear-btn" onclick="limparCampo('bairro')" tabindex="-1">✕</button>
           </div>
         </div>
@@ -798,23 +831,23 @@
         <!-- Receita, Valor do Plano e Valor 6 Meses: SOMENTE LEITURA.
              São preenchidos pelo app.js conforme a tabela de preços. -->
         <div style="margin-top:4px;">
-          <label>Receita</label>
+          <label for="mensalidade">Receita</label>
           <input type="text" id="mensalidade" class="campo-tabela" placeholder="R$ 0,00" readonly tabindex="-1" aria-label="Valor da receita (preenchido pela tabela)">
         </div>
         <div>
-          <label>Valor do Plano</label>
+          <label for="debito">Valor do Plano</label>
           <input type="text" id="debito" class="campo-tabela" placeholder="R$ 0,00" readonly tabindex="-1" aria-label="Valor do plano (preenchido pela tabela)">
         </div>
         <!-- VALOR PROMOCIONAL — preenchido pela tabela de preços (Valor do Plano
              menos a coluna "DESCONTO 6 MESES"). Não editável. Aparece SÓ no texto
              copiado e na Revisão. Não entra em fichaAtual, então não vai para o Sheets. -->
         <div>
-          <label>Valor 6 Meses</label>
+          <label for="valor_promocional">Valor 6 Meses</label>
           <input type="text" id="valor_promocional" class="campo-tabela" placeholder="R$ 0,00" readonly tabindex="-1" aria-label="Valor 6 meses (preenchido pela tabela)">
           <div class="campo-tabela-dica">Receita, Valor do Plano e Valor 6 Meses são preenchidos automaticamente pela tabela.</div>
         </div>
         <div>
-          <label>Período de Instalação</label>
+          <label for="periodo">Período de Instalação</label>
           <select id="periodo" onchange="atualizarProgresso()" aria-label="Período do atendimento">
             <option value="">Selecione o período</option>
             <option value="08:00-12:00">08:00-12:00</option>
@@ -986,16 +1019,16 @@
     <div class="card-header">📅 Registrar Falta</div>
     <div class="card-body">
       <div>
-        <label>Vendedor</label>
+        <label for="falta-vendedor">Vendedor</label>
         <select id="falta-vendedor" aria-label="Selecionar vendedor da falta"></select>
       </div>
       <div class="grid row-2">
         <div>
-          <label>Data da Falta</label>
+          <label for="falta-data">Data da Falta</label>
           <input type="text" id="falta-data" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this)" aria-label="Data da falta">
         </div>
         <div>
-          <label>Motivo (opcional)</label>
+          <label for="falta-motivo">Motivo (opcional)</label>
           <input type="text" id="falta-motivo" placeholder="Ex: Atestado médico" aria-label="Motivo da falta">
         </div>
       </div>
@@ -1007,21 +1040,21 @@
     <div class="card-header">💵 Registrar Adiantamento</div>
     <div class="card-body">
       <div>
-        <label>Vendedor</label>
+        <label for="adiant-vendedor">Vendedor</label>
         <select id="adiant-vendedor" aria-label="Selecionar vendedor do adiantamento"></select>
       </div>
       <div class="grid row-2">
         <div>
-          <label>Data do Adiantamento</label>
+          <label for="adiant-data">Data do Adiantamento</label>
           <input type="text" id="adiant-data" placeholder="DD/MM/AAAA" maxlength="10" oninput="mascararData(this)" aria-label="Data do adiantamento">
         </div>
         <div>
-          <label>Valor</label>
+          <label for="adiant-valor">Valor</label>
           <input type="text" id="adiant-valor" placeholder="R$ 0,00" aria-label="Valor do adiantamento">
         </div>
       </div>
       <div>
-        <label>Observação (opcional)</label>
+        <label for="adiant-obs">Observação (opcional)</label>
         <input type="text" id="adiant-obs" placeholder="Ex: Adiantamento quinzenal" aria-label="Observação do adiantamento">
       </div>
       <button class="btn-add-user" style="width:100%;" onclick="adicionarAdiantamento()">➕ Registrar Adiantamento</button>
@@ -1074,19 +1107,19 @@
     <div class="card-body">
       <div class="add-user-grid">
         <div>
-          <label>Nome Completo</label>
+          <label for="new-name">Nome Completo</label>
           <input type="text" id="new-name" placeholder="Nome do vendedor" aria-label="Nome do novo vendedor">
         </div>
         <div>
-          <label>Usuário (login)</label>
+          <label for="new-user">Usuário (login)</label>
           <input type="text" id="new-user" placeholder="ex: joao.silva" style="text-transform:none;" aria-label="Usuário de acesso">
         </div>
         <div>
-          <label>Senha</label>
+          <label for="new-pass">Senha</label>
           <input type="password" id="new-pass" placeholder="Senha de acesso" style="text-transform:none;" aria-label="Senha de acesso">
         </div>
         <div>
-          <label>Nível de Acesso</label>
+          <label for="new-role">Nível de Acesso</label>
           <select id="new-role" aria-label="Perfil de acesso do novo usuário">
             <option value="vendor">Vendedor</option>
             <option value="admin">Administrador</option>
@@ -1200,7 +1233,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ════════════════════════════════════════════════════════════
      ETAPA PLANO — melhorias de UX (barra de total, Mesh dependente
@@ -1679,14 +1712,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261221-1 → 20261218-1) no index.html, version.json e sw.js.
+     (ex.: 20261226-1 → 20261218-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261221-1';
+  const VERSAO_APP = '20261226-1';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
@@ -1757,4 +1790,4 @@
 </script>
 
 </body>
-</html>
+</html>
