@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261226-1">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-3">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261226-1"></script>
-  <script defer src="js/app.js?v=20261226-1"></script>
-  <script defer src="js/init.js?v=20261226-1"></script>
-  <script defer src="js/simulador.js?v=20261226-1"></script>
+  <script defer src="js/draft.js?v=20261226-3"></script>
+  <script defer src="js/app.js?v=20261226-3"></script>
+  <script defer src="js/init.js?v=20261226-3"></script>
+  <script defer src="js/simulador.js?v=20261226-3"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -443,6 +443,199 @@
     @media (min-width: 821px) {
       .wizard-nav, .plano-total, #btn-enviar { bottom: 12px; }
       #toast { left: auto; right: 20px; margin: 0; }
+    }
+
+    /* ═══ ETAPA 3 — NOVA FICHA (visual novo; só CSS, nenhuma regra/ID alterado) ═══ */
+    #page-formulario { --nf-borda:#E7E4E0; --nf-fundo:#F6F5F3; --nf-sel-bg:#FDF1F1; --nf-sel:#C1272D; --nf-sel-tx:#7A1519; }
+    body:not(.dark-mode) #page-formulario { background: var(--nf-fundo); }
+
+    /* Indicador de etapas: 4 barras de progresso */
+    #page-formulario .wizard-step-num {
+      width: 100%; height: 5px; border-radius: 3px; border: 0; font-size: 0;
+      background: var(--nf-borda); margin-top: 14px;
+    }
+    #page-formulario .wizard-step-item::before { display: none; }
+    #page-formulario .wizard-steps { gap: 6px; }
+    #page-formulario .wizard-step-item { padding: 0; gap: 6px; align-items: stretch; }
+    #page-formulario .wizard-step-label { font-size: .75rem; text-align: left; font-weight: 600; }
+    #page-formulario .wizard-step-item.ativo .wizard-step-num,
+    #page-formulario .wizard-step-item.concluido .wizard-step-num { background: var(--nf-sel); border: 0; }
+    #page-formulario .wizard-step-item.ativo .wizard-step-label { color: var(--nf-sel); font-weight: 800; }
+
+    /* Cards leves, com título escuro (em vez da faixa vermelha) */
+    #page-formulario .card { box-shadow: none; border: 1px solid var(--nf-borda); border-radius: 14px; }
+    #page-formulario .card-header {
+      background: transparent; color: var(--text); text-transform: none; letter-spacing: 0;
+      font-size: 1rem; font-weight: 800; padding: 16px 16px 0;
+    }
+    #page-formulario .card-body { padding: 14px 16px 18px; gap: 16px; }
+    #page-formulario label { font-size: .8rem; font-weight: 600; }
+    #page-formulario input, #page-formulario select, #page-formulario textarea { border-radius: 12px; }
+    #page-formulario input:not([type=checkbox]):not([type=radio]), #page-formulario select { min-height: 48px; }
+
+    #page-formulario .servico-row { display: block; padding: 0; border-bottom: 0; }
+    #page-formulario .servico-label { padding-top: 0; }
+    #page-formulario .card-body > .servico-row + .servico-row { margin-top: 0; }
+    #page-formulario .qtd-stepper { margin-top: 8px; }
+    /* Serviços do plano: rótulo pequeno em caixa-alta + opções como cartões */
+    #page-formulario .servico-label {
+      font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    #page-formulario .plano-pills { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    #page-formulario #pills-controle, #page-formulario #pills-tv, #page-formulario #pills-fixo,
+    #page-formulario #row-promo-natal .plano-pills { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #page-formulario .plano-pills .pill-btn {
+      min-height: 56px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--nf-borda);
+      font-size: .95rem !important; font-weight: 700; color: var(--text); text-align: center; white-space: normal;
+    }
+    #page-formulario .plano-pills .pill-btn:hover:not(.ativo) { transform: none; background: var(--white); border-color: #BDB8B2; color: var(--text); }
+    #page-formulario .plano-pills .pill-btn.ativo {
+      background: var(--nf-sel-bg); border: 2px solid var(--nf-sel); color: var(--nf-sel-tx); box-shadow: none;
+    }
+    body.dark-mode #page-formulario .plano-pills .pill-btn.ativo { background: #3a1a1c; color: #fff; border-color: #C1272D; }
+    #page-formulario #row-promo-natal { background: var(--nf-sel-bg); border: 1px solid #F3CFD0; border-radius: 14px; padding: 12px; }
+    body.dark-mode #page-formulario #row-promo-natal { background: #2a1a1b; border-color: #5a2a2d; }
+    #page-formulario #row-promo-natal .pill-btn { font-size: 1rem !important; }
+    #page-formulario [style*="font-size:.68rem"] { font-size: .78rem !important; }
+
+    /* Botões fixos de navegação: barra branca, botão principal vermelho */
+    #page-formulario .wizard-nav {
+      background: var(--white); border-top: 1px solid var(--nf-borda); border-radius: 14px 14px 0 0;
+      box-shadow: 0 -6px 20px rgba(0,0,0,.06); padding: 10px 12px; margin: 8px 0 12px; gap: 10px;
+    }
+    #page-formulario .btn-wizard-voltar { flex: 0 0 96px; border-radius: 14px; border: 1.5px solid #D6D1CB; font-weight: 600; font-size: 1rem; min-height: 52px; }
+    #page-formulario .btn-wizard-avancar { background: #C1272D; border-radius: 14px; font-size: 1rem; min-height: 52px; box-shadow: none; }
+    #page-formulario .btn-wizard-avancar:active { background: #9E1F24; }
+    #page-formulario #btn-enviar { background: #C1272D; border-radius: 14px; min-height: 52px; box-shadow: none; }
+
+    /* Total do plano */
+    #page-formulario .plano-total { border: 1px solid var(--nf-borda); border-radius: 14px; box-shadow: 0 -6px 20px rgba(0,0,0,.08); }
+    #page-formulario .plano-total-chip { background: var(--nf-fundo); }
+    body.dark-mode #page-formulario .plano-total-chip { background: #171717; }
+    #page-formulario .plano-total-num { font-size: 1.3rem; }
+    #page-formulario .qtd-stepper button { border-radius: 12px; border-color: var(--nf-borda); }
+    #toast:empty { display: none !important; } /* aviso vazio não aparece (era a tarja preta) */
+
+    /* ═══ ETAPA 3 (parte 2) — demais telas: visual novo, só CSS ═══ */
+    body:not(.dark-mode) { background: #F6F5F3; }
+    .topbar { border-bottom: 1px solid #E7E4E0; }
+    .bottom-nav { border-top: 1px solid #E7E4E0; box-shadow: 0 -6px 20px rgba(0,0,0,.05); }
+    .bn-label { font-size: .75rem; font-weight: 600; }
+    .bn-item.active, .bn-item.active .bn-label { color: #C1272D; }
+
+    /* Títulos de página */
+    .page-header h1 { font-size: 1.45rem; font-weight: 800; }
+    .page-header p  { font-size: .85rem; color: var(--muted); }
+    .planilha-titulo h2 { font-size: 1.35rem; font-weight: 800; }
+    .badge { font-size: .78rem; }
+    .btn-export { min-height: 44px; border-radius: 12px; font-size: .85rem; }
+    .dash-section h3 { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+    /* Busca e filtros: campo cinza, chips com rolagem lateral */
+    .busca-wrap input { background: #F1EFEC; border: 1px solid transparent; border-radius: 14px; min-height: 48px; }
+    body.dark-mode .busca-wrap input { background: #1f1f1f; }
+    .filtros, .periodo-filtros { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; scrollbar-width: none; padding-bottom: 4px; }
+    .filtros::-webkit-scrollbar, .periodo-filtros::-webkit-scrollbar { display: none; }
+    .filtro-btn, .periodo-btn {
+      flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px;
+      border: 1px solid #D6D1CB; background: var(--white); color: var(--text);
+      font-size: .88rem; font-weight: 600; white-space: nowrap;
+    }
+    .filtro-btn.ativo, .periodo-btn.ativo { background: #1A1A1A; border-color: #1A1A1A; color: #fff; font-weight: 700; }
+    body.dark-mode .filtro-btn.ativo, body.dark-mode .periodo-btn.ativo { background: #F5F5F5; color: #111; border-color: #F5F5F5; }
+    .info-sheets { font-size: .78rem; background: transparent; border: 0; padding: 4px 2px; color: var(--muted); }
+
+    /* Desempenho: indicadores limpos */
+    .kpi-card, .kpi-card[class] { border-color: #E7E4E0 !important; }
+    .kpi-card { border: 1px solid #E7E4E0; border-left-width: 1px; border-radius: 16px; box-shadow: none; padding: 16px; }
+    .kpi-card:hover { transform: none; }
+    .kpi-label { font-size: .75rem; letter-spacing: .04em; }
+    .kpi-value { font-size: 1.75rem; }
+    .kpi-sub, .kpi-trend { font-size: .8rem; }
+    .dash-section > div[id^="bars-"] { border: 1px solid #E7E4E0; box-shadow: none !important; border-radius: 16px !important; }
+    .periodo-label-atual { font-size: .8rem; }
+
+    /* Status */
+    .status-pill { height: 26px; padding: 0 10px; font-size: .75rem; }
+    .status-agendada  { background: #FEF3C7; color: #92400E; }
+    .status-concluida { background: #DCFCE7; color: #166534; }
+    .status-pendente  { background: #E0E7FF; color: #3730A3; }
+    .status-cancelada { background: #FEE2E2; color: #991B1B; }
+    .status-select { min-height: 44px; border-radius: 12px; }
+
+    /* Agenda */
+    .ag-dia { font-size: 1.05rem; }
+    .ag-tag { font-size: .75rem; padding: 3px 10px; }
+    .ag-periodo { font-size: .75rem; letter-spacing: .06em; }
+    .ag-card { flex-wrap: wrap; border: 1px solid #E7E4E0; border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+    .ag-nome { font-size: 1rem; }
+    .ag-sub { font-size: .85rem; }
+    .ag-acoes button, .ag-acoes select, .ag-acoes input { min-height: 44px; border-radius: 12px; }
+
+    /* Resumo da Revisão (etapa 4) */
+    .resumo-bloco { border: 1px solid #E7E4E0; border-radius: 14px; box-shadow: none; padding: 14px; }
+    .resumo-bloco-header { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .resumo-editar { color: #C1272D; font-size: .85rem; min-height: 44px; padding: 0 4px; }
+    .resumo-linha { font-size: .9rem; padding: 6px 0; }
+    .resumo-linha.resumo-valor strong { color: #166534; }
+
+    /* Checklist "Antes de enviar": painel que sobe de baixo */
+    .ckm-overlay { align-items: flex-end; padding: 0; background: rgba(20,20,20,.58); }
+    .ckm-box {
+      max-width: 520px; max-height: 92vh; border-top: 0; border-radius: 24px 24px 0 0;
+      padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.25);
+      position: relative;
+    }
+    .ckm-box::before { content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #D6D1CB; }
+    .ckm-titulo { font-size: 1.4rem; }
+    .ckm-prog { color: #C1272D; }
+    .ckm-prog.ok { color: #15803D; }
+    .ckm-item { border: 1px solid #E7E4E0; border-radius: 14px; }
+    .ckm-item.pendente { border: 2px solid #C1272D; background: #FDF1F1; }
+    .ckm-n { background: #C1272D; }
+    .ckm-btn { border: 1.5px solid #D6D1CB; border-radius: 14px; }
+    .ckm-btn.sim.ativo { background: #15803D; border-color: #15803D; }
+    .ckm-confirmar { border-radius: 14px; }
+    .ckm-confirmar.pronto { background: #15803D; box-shadow: none; }
+    body.dark-mode .ckm-item.pendente { background: #3a1d1d; }
+    @media (min-width: 821px) {
+      .ckm-overlay { align-items: center; padding: 14px; }
+      .ckm-box { border-radius: 24px; }
+      .ckm-box::before { display: none; }
+    }
+
+    /* Atalhos e mini-resumo do topo do formulário: neutros */
+    .btn-atalho, .btn-atalho[class] { background: #fff !important; color: #1A1A1A !important; border: 1px solid #E7E4E0 !important; box-shadow: none !important; border-radius: 14px; min-height: 48px; font-size: .9rem; }
+    .mini-resumo-card { border: 1px solid #E7E4E0 !important; border-bottom-width: 1px !important; box-shadow: none !important; border-radius: 14px; }
+    /* Lista de fichas (Minhas vendas / Todas) como cartões no celular */
+    @media (max-width: 820px) {
+      :is(#tabela-minhas, #tabela-todas) .tabela-wrap { overflow: visible; box-shadow: none; background: transparent; }
+      :is(#tabela-minhas, #tabela-todas) table { display: block; background: transparent; }
+      :is(#tabela-minhas, #tabela-todas) thead { display: none; }
+      :is(#tabela-minhas, #tabela-todas) tbody { display: flex; flex-direction: column; gap: 10px; }
+      :is(#tabela-minhas, #tabela-todas) tr {
+        display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px 12px; align-items: start;
+        background: var(--white); border: 1px solid #E7E4E0; border-radius: 18px; padding: 14px;
+      }
+      :is(#tabela-minhas, #tabela-todas) tr:hover td { background: transparent; }
+      :is(#tabela-minhas, #tabela-todas) td {
+        display: block; text-align: left; border: 0; padding: 0; font-size: .92rem; min-width: 0; word-break: break-word;
+      }
+      :is(#tabela-minhas, #tabela-todas) td::before {
+        content: attr(data-l); display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-bottom: 1px;
+      }
+      :is(#tabela-minhas, #tabela-todas) td[data-l="#"] { display: none; }
+      :is(#tabela-minhas, #tabela-todas) td.td-nome { grid-column: 1; grid-row: 1; font-size: 1.05rem; font-weight: 700; }
+      :is(#tabela-minhas, #tabela-todas) td.td-nome::before,
+      :is(#tabela-minhas, #tabela-todas) td[data-l="Status"]::before { display: none; }
+      :is(#tabela-minhas, #tabela-todas) td[data-l="Status"] { grid-column: 2; grid-row: 1; text-align: right; }
+      :is(#tabela-minhas, #tabela-todas) td[data-l="Instalação"],
+      :is(#tabela-minhas, #tabela-todas) td[data-l="Ações"] { grid-column: 1 / -1; }
+      :is(#tabela-minhas, #tabela-todas) td[data-l="Ações"] { display: flex; justify-content: flex-end; gap: 6px; border-top: 1px solid #EDEDED; padding-top: 8px; }
+      :is(#tabela-minhas, #tabela-todas) td[data-l="Ações"]::before { display: none; }
+      :is(#tabela-minhas, #tabela-todas) .btn-regerar, :is(#tabela-minhas, #tabela-todas) .btn-del { min-height: 44px; min-width: 44px; }
+      :is(#tabela-minhas, #tabela-todas) .td-plano { color: var(--text); font-weight: 600; }
     }
   </style>
 </head>
@@ -1712,14 +1905,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261226-1 → 20261218-1) no index.html, version.json e sw.js.
+     (ex.: 20261226-3 → 20261218-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261226-1';
+  const VERSAO_APP = '20261226-3';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
