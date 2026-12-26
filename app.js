@@ -1538,6 +1538,8 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
+    // Campos sem valor (—) ganham a classe 'vazio' — o CSS esconde no modo cartão (celular).
+    wrap.querySelectorAll('td[data-l]').forEach(td => { if (td.textContent.trim() === '—') td.classList.add('vazio'); });
   }
 
   // Antes o status só mudava no aparelho (e voltava ao valor antigo no
@@ -1907,10 +1909,29 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  function agCard(f, isAdmin) {
-    const onde = [f.rua && (f.rua + (f.numero ? ', ' + f.numero : '')), f.bairro, f.cidade].filter(Boolean).join(' • ');
-    const sub  = [onde, isAdmin ? f.vendedor : '', f.celular].filter(Boolean).join(' — ');
-    const tec  = [f.tecnico_nome, f.tecnico_tel].filter(Boolean).join(' ');
+  // Dia selecionado na Agenda: 'atraso' | 'semdata' | 'depois' | timestamp do dia (texto). null = hoje.
+  let agendaSel = null;
+  function agendaSelecionar(k) { agendaSel = k; renderAgenda(); }
+
+  function agHora(p) {
+    const m = /^(\d\d):\d\d-(\d\d):\d\d$/.exec(p || '');
+    if (m) return m[1] + 'h às ' + m[2] + 'h';
+    return p === 'INTEGRAL' ? 'Integral' : (p || 'Sem período');
+  }
+  const agSoDigitos = t => String(t == null ? '' : t).replace(/\D/g, '');
+
+  function agCard(f, isAdmin, mostrarData) {
+    const rua = [f.rua && (f.rua + (f.numero ? ', ' + f.numero : '')), f.complemento].filter(Boolean).join(', ');
+    const onde = [rua, f.bairro, f.cidade].filter(Boolean).join(' · ');
+    const tec  = [f.tecnico_nome, f.tecnico_tel].filter(Boolean).join(', ');
+    const topo = [mostrarData ? f.data_instalacao : '', agHora(f.periodo)].filter(Boolean).join(' · ');
+    const tel  = agSoDigitos(f.celular);
+    const destino = [f.rua, f.numero, f.bairro, f.cidade].filter(Boolean).join(', ');
+    const botoes = `<div class="ag-bt">
+        ${tel ? `<a class="ag-b" href="tel:${tel}">Ligar</a>` : `<span class="ag-b off">Ligar</span>`}
+        ${tel ? `<a class="ag-b" href="https://wa.me/55${tel}" target="_blank" rel="noopener">WhatsApp</a>` : `<span class="ag-b off">WhatsApp</span>`}
+        ${destino ? `<a class="ag-b rota" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}" target="_blank" rel="noopener">Rota</a>` : `<span class="ag-b off">Rota</span>`}
+      </div>`;
     const campo = isAdmin
       ? `<input type="text" class="input-data-inst" value="${agEsc(f.data_instalacao)}" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
            oninput="mascararData(this)" onchange="salvarDataInstalacao(${Number(f.id) || `'${agEsc(f.id)}'`}, this)"
@@ -1918,8 +1939,13 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
          ${periodoSelectHtml(f)}`
       : '';
     return `<div class="ag-card">
-      <div class="ag-info"><div class="ag-nome">${agEsc(f.nome)}</div><div class="ag-sub">${agEsc(sub)}</div>${tec ? `<div class="ag-sub">🔧 Recebe o técnico: ${agEsc(tec)}</div>` : ''}</div>
-      <div class="ag-acoes">${campo}</div>
+      <div class="ag-top"><span class="ag-hora">${agEsc(topo)}</span><span class="status-pill status-agendada">Agendada</span></div>
+      <div class="ag-nome">${agEsc(f.nome)}</div>
+      ${onde ? `<div class="ag-end">${agEsc(onde)}</div>` : ''}
+      ${tec ? `<div class="ag-sub">Quem recebe: ${agEsc(tec)}</div>` : ''}
+      ${isAdmin && f.vendedor ? `<div class="ag-sub">Vendedor: ${agEsc(f.vendedor)}</div>` : ''}
+      ${botoes}
+      ${campo ? `<div class="ag-acoes">${campo}</div>` : ''}
     </div>`;
   }
 
@@ -1929,48 +1955,70 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     const isAdmin = session.role === 'admin';
     const lista = fichas.filter(f => f.status === 'Agendada');
     document.getElementById('badge-agenda').textContent = lista.length;
+    const sub = document.getElementById('agenda-sub');
 
-    if (!lista.length) { box.innerHTML = '<div class="ag-vazio">Nenhuma instalação agendada.</div>'; return; }
+    if (!lista.length) {
+      if (sub) sub.textContent = 'Nenhuma instalação agendada';
+      box.innerHTML = '<div class="ag-vazio">Nenhuma instalação agendada.</div>';
+      return;
+    }
 
+    const DIA = 86400000;
     const hoje = new Date(); hoje.setHours(0,0,0,0);
-    const amanha = new Date(hoje); amanha.setDate(amanha.getDate() + 1);
-    const semData = [], porDia = new Map();
-
+    const h0 = hoje.getTime();
+    const atraso = [], semData = [], depois = [], porDia = new Map();
     lista.forEach(f => {
       const d = parseDataBR(f.data_instalacao);
       if (!d) { semData.push(f); return; }
-      const k = d.getTime();
-      if (!porDia.has(k)) porDia.set(k, { d, fichas: [] });
-      porDia.get(k).fichas.push(f);
+      const t = d.getTime();
+      if (t < h0) atraso.push(f);
+      else if (t > h0 + 6 * DIA) depois.push(f);
+      else { if (!porDia.has(t)) porDia.set(t, []); porDia.get(t).push(f); }
     });
 
-    let html = '';
-    if (semData.length) {
-      html += `<div class="ag-dia">⚠️ Sem data <span class="ag-tag">${semData.length}</span></div>`;
-      html += semData.map(f => agCard(f, isAdmin)).join('');
+    const sel = agendaSel || String(h0);
+    const chips = [];
+    const chip = (k, topo, meio, n, extra) => chips.push(
+      `<button type="button" class="ag-chip${sel === k ? ' ativo' : ''}${extra || ''}" aria-pressed="${sel === k}" onclick="agendaSelecionar('${k}')"><span>${topo}</span><b>${meio}</b><span>${n}</span></button>`);
+    if (atraso.length)  chip('atraso', 'Atraso', '!', atraso.length, ' alerta');
+    if (semData.length) chip('semdata', 'Sem', '—', semData.length, ' alerta');
+    const dowCurto = d => d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(h0 + i * DIA);
+      const n = (porDia.get(d.getTime()) || []).length;
+      chip(String(d.getTime()), i === 0 ? 'Hoje' : agEsc(dowCurto(d)), d.getDate(), n);
     }
+    if (depois.length) chip('depois', 'Depois', '›', depois.length);
 
-    Array.from(porDia.values()).sort((x, y) => x.d - y.d).forEach(({ d, fichas: fs }) => {
-      const dow = d.toLocaleDateString('pt-BR', { weekday: 'long' });
-      let tag = '';
-      if (d.getTime() === hoje.getTime()) tag = '<span class="ag-tag hoje">Hoje</span>';
-      else if (d.getTime() === amanha.getTime()) tag = '<span class="ag-tag">Amanhã</span>';
-      else if (d < hoje) tag = '<span class="ag-tag atraso">Atrasada</span>';
-      html += `<div class="ag-dia">${agEsc(d.toLocaleDateString('pt-BR'))} <small>${agEsc(dow)} • ${fs.length} instalação(ões)</small> ${tag}</div>`;
-
-      const grupos = AGENDA_PERIODOS.map(p => [p, fs.filter(f => f.periodo === p)]);
-      const outros = fs.filter(f => !AGENDA_PERIODOS.includes(f.periodo));
-      // períodos antigos ficam num grupo com o próprio nome; vazio = "Sem período definido"
-      [...new Set(outros.map(f => f.periodo).filter(Boolean))].forEach(pa => grupos.push([pa === 'INTEGRAL' ? 'Integral (antigo)' : pa + ' (antigo)', outros.filter(f => f.periodo === pa)]));
+    let titulo = '', cartoes = '', mostrarData = false, grupos = [];
+    const doDia = arr => {
+      const g = AGENDA_PERIODOS.map(p => [agHora(p), arr.filter(f => f.periodo === p)]);
+      const outros = arr.filter(f => !AGENDA_PERIODOS.includes(f.periodo));
+      [...new Set(outros.map(f => f.periodo).filter(Boolean))].forEach(pa => g.push([agHora(pa) + ' (antigo)', outros.filter(f => f.periodo === pa)]));
       const semP = outros.filter(f => !f.periodo);
-      if (semP.length) grupos.push(['Sem período definido', semP]);
-      grupos.forEach(([p, arr]) => {
-        if (!arr.length) return;
-        html += `<div class="ag-periodo">${agEsc(p)} (${arr.length})</div>` + arr.map(f => agCard(f, isAdmin)).join('');
-      });
-    });
+      if (semP.length) g.push(['Sem período definido', semP]);
+      return g.filter(([, x]) => x.length);
+    };
+    const porData = arr => arr.slice().sort((x, y) => (parseDataBR(x.data_instalacao) || 0) - (parseDataBR(y.data_instalacao) || 0));
 
-    box.innerHTML = html;
+    if (sel === 'atraso')      { titulo = 'Atrasadas'; mostrarData = true; grupos = [['Data da instalação já passou · ' + atraso.length, porData(atraso)]]; }
+    else if (sel === 'semdata'){ titulo = 'Sem data'; grupos = [['Sem data definida · ' + semData.length, semData]]; }
+    else if (sel === 'depois') { titulo = 'Mais adiante'; mostrarData = true; grupos = [['Depois dos próximos 7 dias · ' + depois.length, porData(depois)]]; }
+    else {
+      const arr = porDia.get(Number(sel)) || [];
+      const d = new Date(Number(sel));
+      titulo = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      titulo = titulo.charAt(0).toUpperCase() + titulo.slice(1);
+      grupos = doDia(arr).map(([p, x]) => [p + ' · ' + x.length, x]);
+    }
+    const totalSel = grupos.reduce((s, [, x]) => s + x.length, 0);
+    if (sub) sub.textContent = titulo + ' · ' + totalSel + (totalSel === 1 ? ' instalação' : ' instalações');
+
+    cartoes = grupos.length
+      ? grupos.map(([rot, arr]) => `<div class="ag-periodo">${agEsc(rot)}</div>` + arr.map(f => agCard(f, isAdmin, mostrarData)).join('')).join('')
+      : '<div class="ag-vazio">Nenhuma instalação neste dia.</div>';
+
+    box.innerHTML = `<div class="ag-chips" role="group" aria-label="Dias da agenda">${chips.join('')}</div>${cartoes}`;
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -2352,7 +2400,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
 
     const formatarMoeda = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
 
-    document.getElementById('kpis-vendedor').innerHTML = `
+    document.getElementById('kpis-vendedor').innerHTML = metaCardHtml() + `
       <div class="kpi-card">
         <div class="kpi-label">Total</div>
         <div class="kpi-value">${total}</div>
@@ -2922,6 +2970,43 @@ function renderDashboardFaltasAdiantamentos() {
 
   // (carregarMetas removida — metas agora chegam junto no bootstrap único)
 
+  // Cartão "Meta do mês" do Desempenho — usa a MESMA fonte da tela Metas (aba META da planilha):
+  // META RECEITA, ATINGIMENTO (receita instalada, calculada pela planilha) e dias úteis.
+  // Não recalcula nada; se não houver meta cadastrada para o usuário, não mostra o cartão.
+  function metaCardHtml() {
+    const m = getMinhaMeta();
+    if (!m) return '';
+    const meta  = normalizarMoedaNum(m.meta_receita ?? m['META RECEITA'] ?? m.META_RECEITA);
+    if (!(meta > 0)) return '';
+    const ating = normalizarMoedaNum(m.atingimento ?? m.ATINGIMENTO);
+    const diasT = parseInt(m.dias_trabalhados ?? m['DIAS TRABALHADOS'] ?? m.DIAS_TRABALHADOS ?? 0, 10) || 0;
+    const diasU = parseInt(m.dias_uteis ?? m['DIAS UTEIS'] ?? m.DIAS_UTEIS ?? 0, 10) || 0;
+    const pct = Math.round((ating / meta) * 100);
+    const falta = meta - ating, restam = diasU - diasT;
+    let frase;
+    if (falta <= 0) frase = '<b>Meta batida!</b> Você já atingiu ou superou a meta do mês.';
+    else if (restam <= 0) frase = `<b>Faltam ${formatarMoedaMetas(falta)}.</b> Não há mais dias úteis no período.`;
+    else frase = `<b>Faltam ${formatarMoedaMetas(falta)}.</b> Para chegar lá, são ${formatarMoedaMetas(falta / restam)} por dia útil nos próximos ${restam} dias úteis.`;
+    const R = 34, C = 2 * Math.PI * R, cheio = Math.min(Math.max(pct, 0), 100);
+    const cor = pct >= 100 ? '#15803D' : '#C1272D';
+    return `<div class="meta-card" style="grid-column:1/-1;">
+      <div class="meta-topo">
+        <svg class="meta-anel" viewBox="0 0 80 80" width="84" height="84" role="img" aria-label="${pct}% da meta">
+          <circle cx="40" cy="40" r="${R}" fill="none" stroke="#E7E4E0" stroke-width="9"/>
+          <circle cx="40" cy="40" r="${R}" fill="none" stroke="${cor}" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="${(C * cheio / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/>
+          <text x="40" y="44" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${pct}%</text>
+        </svg>
+        <div>
+          <div class="meta-tit">Meta do mês</div>
+          <div class="meta-val">${formatarMoedaMetas(ating)}</div>
+          <div class="meta-de">de ${formatarMoedaMetas(meta)} · receita instalada</div>
+        </div>
+      </div>
+      <div class="meta-frase">${frase}</div>
+    </div>`;
+  }
+
   function getMinhaMeta() {
     // tenta casar pelo nome de exibição (como está na planilha META),
     // com fallback pro username, caso a coluna VENDEDOR use o login.
@@ -3291,7 +3376,27 @@ function renderDashboardFaltasAdiantamentos() {
       ? `<div class="resumo-bloco" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;">⚠️ Antes de enviar, confira: ${faltando.join(', ')}.</div>`
       : '';
 
-    wrap.innerHTML = blocoCliente + blocoEndereco + blocoPlano + alertaHtml;
+    // Resumo curto (3 cartões) + todos os dados dentro de "Ver todos os dados".
+    // Mesmos valores de antes — só muda como são apresentados.
+    const esc2 = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const cartao = (titulo, etapa, grande, pequeno) => `
+      <div class="resumo-card">
+        <div class="resumo-card-topo">
+          <span class="resumo-card-tit">${titulo}</span>
+          <button type="button" class="resumo-editar" onclick="irParaEtapa(${etapa})">Editar</button>
+        </div>
+        <div class="resumo-card-grande">${esc2(grande) || '—'}</div>
+        ${pequeno ? `<div class="resumo-card-pequeno">${esc2(pequeno)}</div>` : ''}
+      </div>`;
+    const planoGrande = servicos.map(([, val]) => val).join(' + ');
+    const planoPequeno = [vl('mensalidade') ? 'Receita ' + vl('mensalidade') : '', vl('debito') ? 'Valor do Plano ' + vl('debito') : ''].filter(Boolean).join(' · ');
+    const curto =
+      cartao('Cliente', 1, vl('nome'), [vl('cpf') || vl('cnpj'), vl('celular')].filter(Boolean).join(' · ')) +
+      cartao('Endereço', 2, enderecoResumo, [vl('bairro'), vl('cidade'), vl('cep')].filter(Boolean).join(' · ')) +
+      cartao('Plano', 3, planoGrande, planoPequeno);
+    const abertoAntes = wrap.querySelector('details.resumo-detalhes')?.open ? ' open' : '';
+    wrap.innerHTML = alertaHtml + curto +
+      `<details class="resumo-detalhes"${abertoAntes}><summary>Ver todos os dados</summary>${blocoCliente + blocoEndereco + blocoPlano}</details>`;
   }
 
   // ══════════════════════════════════════════════════════════════

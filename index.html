@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261226-3">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-5">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261226-3"></script>
-  <script defer src="js/app.js?v=20261226-3"></script>
-  <script defer src="js/init.js?v=20261226-3"></script>
-  <script defer src="js/simulador.js?v=20261226-3"></script>
+  <script defer src="js/draft.js?v=20261226-5"></script>
+  <script defer src="js/app.js?v=20261226-5"></script>
+  <script defer src="js/init.js?v=20261226-5"></script>
+  <script defer src="js/simulador.js?v=20261226-5"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -637,6 +637,85 @@
       :is(#tabela-minhas, #tabela-todas) .btn-regerar, :is(#tabela-minhas, #tabela-todas) .btn-del { min-height: 44px; min-width: 44px; }
       :is(#tabela-minhas, #tabela-todas) .td-plano { color: var(--text); font-weight: 600; }
     }
+
+    /* ═══ Revisão (resumo curto) + checklist uma pergunta por vez ═══ */
+    .resumo-card { background: var(--white); border: 1px solid #E7E4E0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .resumo-card-topo { display: flex; justify-content: space-between; align-items: center; }
+    .resumo-card-tit { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .resumo-card-grande { font-size: 1.05rem; font-weight: 600; margin-top: 4px; word-break: break-word; }
+    .resumo-card-pequeno { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+    .resumo-detalhes { margin: 4px 0 14px; }
+    .resumo-detalhes > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .9rem; font-weight: 700; color: #C1272D; list-style: none; }
+    .resumo-detalhes > summary::-webkit-details-marker { display: none; }
+    .resumo-detalhes > summary::after { content: ' ▾'; }
+    .resumo-detalhes[open] > summary::after { content: ' ▴'; }
+
+    .ckm-topo { display: flex; justify-content: space-between; align-items: center; text-align: left; margin-top: 6px; }
+    .ckm-titulo { font-size: .8rem !important; font-weight: 700; color: var(--muted); letter-spacing: 0; margin: 0 !important; }
+    .ckm-prog, .ckm-prog.ok { margin: 0; font-size: .8rem; font-weight: 700; color: var(--muted); text-align: right; }
+    .ckm-segs { display: flex; gap: 6px; margin-top: 8px; }
+    .ckm-segs span { flex: 1; height: 5px; border-radius: 3px; background: #E7E4E0; }
+    .ckm-segs span.feito { background: #15803D; }
+    .ckm-segs span.atual { background: #C1272D; }
+    .ckm-item { display: none; border: 0; padding: 0; margin-top: 18px; }
+    .ckm-item.atual { display: block; }
+    .ckm-item.pendente { border: 2px solid #C1272D; border-radius: 14px; padding: 12px; background: #FDF1F1; }
+    .ckm-n { display: none; }
+    .ckm-q { font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+    .ckm-det { margin: 12px 0 0; padding: 12px 14px; background: #F6F5F3; border-radius: 14px; color: var(--text); font-size: 1.05rem; font-weight: 600; }
+    body.dark-mode .ckm-det { background: #2c2c2e; color: #f5f5f5; }
+    .ckm-btn { min-height: 60px; font-size: 1.1rem; }
+    .ckm-btn.nao.ativo { background: #C1272D; border-color: #C1272D; }
+    .ckm-prox { width: 100%; margin-top: 14px; min-height: 52px; border: 0; border-radius: 14px; background: #1A1A1A; color: #fff; font-size: 1.05rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    body.dark-mode .ckm-prox { background: #f5f5f5; color: #111; }
+    #page-formulario #btn-enviar { box-shadow: 0 -14px 0 8px var(--nf-fundo); }
+    body.dark-mode #page-formulario #btn-enviar { box-shadow: none; }
+
+    /* ═══ Agenda (visual do desenho): dias no topo, cartões com Ligar / WhatsApp / Rota ═══ */
+    #page-agenda .planilha-header { display: none; }
+    .ag-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 12px; }
+    .ag-chips::-webkit-scrollbar { display: none; }
+    .ag-chip {
+      flex: 1 0 52px; height: 64px; border: 1px solid #E7E4E0; border-radius: 14px; background: var(--white); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-family: inherit; cursor: pointer; padding: 0 4px;
+    }
+    .ag-chip span { font-size: .75rem; color: var(--muted); text-transform: capitalize; }
+    .ag-chip b { font-size: 1.05rem; font-weight: 700; }
+    .ag-chip.alerta b { color: #C1272D; }
+    .ag-chip.ativo { background: #C1272D; border-color: #C1272D; color: #fff; }
+    .ag-chip.ativo span { color: #fff; }
+    .ag-chip.ativo b { font-weight: 800; color: #fff; }
+    .ag-card { display: block; }
+    .ag-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ag-hora { font-size: .9rem; font-weight: 700; }
+    .ag-card .ag-nome { margin-top: 8px; font-size: 1rem; font-weight: 700; }
+    .ag-end { font-size: .88rem; margin-top: 2px; color: var(--text); }
+    .ag-card .ag-sub { white-space: normal; overflow: visible; text-overflow: clip; font-size: .82rem; margin-top: 2px; }
+    .ag-bt { display: flex; gap: 8px; margin-top: 12px; }
+    .ag-b {
+      flex: 1; min-height: 44px; border: 1.5px solid #D6D1CB; border-radius: 12px; background: var(--white); color: var(--text);
+      display: flex; align-items: center; justify-content: center; font-size: .88rem; font-weight: 600; text-decoration: none;
+    }
+    .ag-b.rota { background: #C1272D; border-color: #C1272D; color: #fff; font-weight: 700; }
+    .ag-b.off { opacity: .4; }
+    .ag-card .ag-acoes { justify-content: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px solid #EDEDED; }
+    .ag-periodo { margin: 14px 0 8px; text-transform: uppercase; }
+
+    /* Revisão: só o ENVIAR fica fixo; "Voltar e editar" rola com o conteúdo */
+    #page-formulario #wizard-panel-4 .wizard-nav { position: static; box-shadow: none; border: 0; background: transparent; padding: 0; margin: 8px 0 12px; }
+    #page-formulario #btn-enviar { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    @media (min-width: 821px) { #page-formulario #btn-enviar { bottom: 12px; } }
+
+    @media (max-width: 820px) { :is(#tabela-minhas, #tabela-todas) td.vazio { display: none; } }
+
+    /* Cartão "Meta do mês" (Desempenho) */
+    .meta-card { background: var(--white); border: 1px solid #E7E4E0; border-radius: 16px; padding: 16px; }
+    .meta-topo { display: flex; align-items: center; gap: 14px; }
+    .meta-anel { flex: none; color: var(--text); }
+    .meta-tit { font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .meta-val { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+    .meta-de { font-size: .85rem; color: var(--muted); }
+    .meta-frase { margin-top: 12px; padding-top: 12px; border-top: 1px solid #EDEDED; font-size: .9rem; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -1344,7 +1423,7 @@
 <!-- ═══ ABA: AGENDA DE INSTALAÇÕES ═══ -->
 <div class="page" id="page-agenda">
   <div class="page-header">
-    <div><h1>🗓️ Agenda de Instalações</h1><p id="agenda-sub">Fichas agendadas, por dia e período</p></div>
+    <div><h1>Agenda</h1><p id="agenda-sub">Fichas agendadas, por dia e período</p></div>
   </div>
   <div class="planilha-header">
     <div class="planilha-titulo">
@@ -1669,6 +1748,12 @@
     return v('tecnico_nome') !== '' && v('tecnico_tel').replace(/\D/g, '').length >= 10;
   }
   function completo() { return ITENS_CHECKLIST.every(itemOk); }
+  let passo = 0; // pergunta exibida agora (0 = primeira)
+  function irPasso(n) {
+    passo = Math.max(0, Math.min(n, ITENS_CHECKLIST.length - 1));
+    ui();
+    const box = document.querySelector('#ck-modal .ckm-box'); if (box) box.scrollTop = 0;
+  }
   const aberto = () => { const m = $('ck-modal'); return !!m && m.classList.contains('show'); };
 
   // ── pop-up ──
@@ -1679,11 +1764,11 @@
     m.className = 'ckm-overlay';
     m.innerHTML =
       '<div class="ckm-box" role="dialog" aria-modal="true" aria-labelledby="ckm-titulo">' +
-        '<div class="ckm-topo"><div class="ckm-ico">⚠️</div>' +
-        '<div class="ckm-titulo" id="ckm-titulo" tabindex="-1">ANTES DE ENVIAR</div>' +
-        '<div class="ckm-sub">Confirme tudo com o cliente. Sem responder todas as perguntas, a ficha não é enviada.</div></div>' +
-        '<div class="ckm-prog" id="ckm-prog"></div>' +
+        '<div class="ckm-topo"><span class="ckm-titulo" id="ckm-titulo" tabindex="-1">Antes de enviar</span>' +
+        '<span class="ckm-prog" id="ckm-prog"></span></div>' +
+        '<div class="ckm-segs" id="ckm-segs" aria-hidden="true"></div>' +
         '<div id="ckm-itens"></div>' +
+        '<button type="button" class="ckm-prox" id="ckm-prox">Avançar ›</button>' +
         '<button type="button" class="ckm-confirmar" id="ckm-confirmar">📤 CONFIRMAR E ENVIAR</button>' +
         '<button type="button" class="ckm-voltar" id="ckm-voltar">‹ Voltar e revisar</button>' +
       '</div>';
@@ -1692,7 +1777,8 @@
     m.addEventListener('click', e => {
       const t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest('#ckm-voltar')) { fechar(); return; }
+      if (t.closest('#ckm-voltar')) { if (passo > 0) irPasso(passo - 1); else fechar(); return; }
+      if (t.closest('#ckm-prox')) { irPasso(passo + 1); return; }
       if (t.closest('#ckm-confirmar')) { confirmar(); return; }
       if (t.closest('#ckm-cliente')) {
         set('tecnico_nome', v('nome'));
@@ -1704,7 +1790,12 @@
       const teste = t.closest('.ckm-teste');
       if (teste) { enviarTeste(teste); return; }
       const b = t.closest('.ckm-btn[data-ck]');
-      if (b) { set(b.dataset.ck, b.dataset.v); ui(); }
+      if (b) {
+        set(b.dataset.ck, b.dataset.v); ui();
+        // responder uma pergunta Sim/Não leva sozinho para a próxima
+        const daVez = passo;
+        if (daVez < ITENS_CHECKLIST.length - 1) setTimeout(() => { if (aberto() && passo === daVez) irPasso(daVez + 1); }, 260);
+      }
     });
     m.addEventListener('input', e => {
       if (!e.target) return;
@@ -1790,13 +1881,22 @@
       if (el && itemOk(it)) el.classList.remove('pendente');
     });
     const feitos = ITENS_CHECKLIST.filter(itemOk).length, total = ITENS_CHECKLIST.length;
+    const ultimo = passo === total - 1;
+    ITENS_CHECKLIST.forEach((it, i) => {
+      const el = document.querySelector('.ckm-item[data-ck="' + it.id + '"]');
+      if (el) el.classList.toggle('atual', i === passo);
+    });
     const prog = $('ckm-prog');
-    if (prog) {
-      prog.textContent = feitos === total ? '✅ Tudo respondido — pode enviar' : feitos + ' de ' + total + ' respondidos';
-      prog.classList.toggle('ok', feitos === total);
-    }
+    if (prog) prog.textContent = (passo + 1) + ' de ' + total;
+    const segs = $('ckm-segs');
+    if (segs) segs.innerHTML = ITENS_CHECKLIST.map((it, i) =>
+      '<span class="' + (i === passo ? 'atual' : (itemOk(it) ? 'feito' : '')) + '"></span>').join('');
     const cf = $('ckm-confirmar');
-    if (cf) cf.classList.toggle('pronto', feitos === total);
+    if (cf) { cf.classList.toggle('pronto', feitos === total); cf.style.display = ultimo ? '' : 'none'; }
+    const px = $('ckm-prox');
+    if (px) px.style.display = (!ultimo && itemOk(ITENS_CHECKLIST[passo])) ? '' : 'none';
+    const vb = $('ckm-voltar');
+    if (vb) vb.textContent = passo > 0 ? '‹ Pergunta anterior' : '‹ Voltar e revisar';
   }
   window.atualizarChecklistUI = ui;
 
@@ -1807,6 +1907,8 @@
     const m = montarModal();
     desenharItens();
     document.querySelectorAll('.ckm-item').forEach(el => el.classList.remove('pendente'));
+    const primeiraPendente = ITENS_CHECKLIST.findIndex(it => !itemOk(it));
+    passo = primeiraPendente === -1 ? ITENS_CHECKLIST.length - 1 : primeiraPendente;
     ui();
     m.classList.add('show');
     document.body.style.overflow = 'hidden';
@@ -1830,7 +1932,12 @@
         if (falta) { void el.offsetWidth; el.classList.add('pendente'); if (!primeiro) primeiro = el; }
       });
       try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
-      if (primeiro && primeiro.scrollIntoView) primeiro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const idx = ITENS_CHECKLIST.findIndex(it => !itemOk(it));
+      if (idx !== -1) {
+        irPasso(idx);
+        const el = document.querySelector('.ckm-item[data-ck="' + ITENS_CHECKLIST[idx].id + '"]');
+        if (el) { el.classList.remove('pendente'); void el.offsetWidth; el.classList.add('pendente'); }
+      }
       return;
     }
     const acao = acaoEnviar;
@@ -1842,6 +1949,7 @@
     IDS_ZERAR.forEach(id => set(id, ''));
     sincronizarCamposTecnico();
     document.querySelectorAll('.ckm-item').forEach(el => el.classList.remove('pendente'));
+    passo = 0;
     ui();
   };
   window.checklistCompleto = completo;
@@ -1905,14 +2013,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261226-3 → 20261218-1) no index.html, version.json e sw.js.
+     (ex.: 20261226-5 → 20261218-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261226-3';
+  const VERSAO_APP = '20261226-5';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
