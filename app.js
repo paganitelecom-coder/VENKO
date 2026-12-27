@@ -1,6 +1,75 @@
 const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53snEqtEJInEcUlDJiHkq2cY_t6e1sAvO-rb8BPvO3mDocuqqyw/exec";
 
   // ══════════════════════════════════════════════════════════════
+  // Janelas do próprio app (no lugar de confirm()/alert() do navegador).
+  // vkConfirm(msg, {titulo, ok, cancelar, perigo}) -> Promise<boolean>
+  // vkAlert(msg, {titulo, ok}) -> Promise<void>
+  // ══════════════════════════════════════════════════════════════
+  function vkDialogo(msg, o) {
+    o = o || {};
+    return new Promise(resolve => {
+      const anterior = document.activeElement;
+      const ov = document.createElement('div');
+      ov.className = 'vkd-overlay';
+      const box = document.createElement('div');
+      box.className = 'vkd-box';
+      box.setAttribute('role', o.confirmar ? 'alertdialog' : 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      const h = document.createElement('h2');
+      h.className = 'vkd-titulo';
+      h.textContent = o.titulo || (o.confirmar ? 'Confirmar' : 'Aviso');
+      const p = document.createElement('p');
+      p.className = 'vkd-msg';
+      p.textContent = msg;
+      const bar = document.createElement('div');
+      bar.className = 'vkd-acoes';
+      let cancelar = null;
+      if (o.confirmar) {
+        cancelar = document.createElement('button');
+        cancelar.type = 'button';
+        cancelar.className = 'vkd-btn vkd-cancelar';
+        cancelar.textContent = o.cancelar || 'Cancelar';
+        bar.appendChild(cancelar);
+      }
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'vkd-btn vkd-ok' + (o.perigo ? ' vkd-perigo' : '');
+      ok.textContent = o.ok || (o.confirmar ? 'Confirmar' : 'OK');
+      bar.appendChild(ok);
+      box.append(h, p, bar);
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      let fechado = false;
+      function fechar(v) {
+        if (fechado) return;
+        fechado = true;
+        document.removeEventListener('keydown', tecla, true);
+        ov.remove();
+        try { if (anterior && anterior.focus) anterior.focus(); } catch (e) {}
+        resolve(v);
+      }
+      function tecla(e) {
+        if (e.key === 'Escape') { e.preventDefault(); fechar(o.confirmar ? false : undefined); }
+        else if (e.key === 'Tab') {
+          const fs = box.querySelectorAll('button');
+          const a = fs[0], z = fs[fs.length - 1];
+          if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+          else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+        }
+      }
+      document.addEventListener('keydown', tecla, true);
+      ok.onclick = () => fechar(o.confirmar ? true : undefined);
+      if (cancelar) cancelar.onclick = () => fechar(false);
+      ov.addEventListener('click', e => { if (e.target === ov) fechar(o.confirmar ? false : undefined); });
+      (o.perigo && cancelar ? cancelar : ok).focus();
+    });
+  }
+  function vkConfirm(msg, o) { return vkDialogo(msg, Object.assign({}, o, { confirmar: true })); }
+  function vkAlert(msg, o) { return vkDialogo(msg, o); }
+  window.vkConfirm = vkConfirm;
+  window.vkAlert = vkAlert;
+
+  // ══════════════════════════════════════════════════════════════
   // USUÁRIOS — agora vêm da aba USUARIOS da planilha (não mais fixos
   // no código nem salvos só no localStorage do navegador). O cache
   // local (usuariosCache) é só pra não ficar re-buscando a cada
@@ -46,11 +115,11 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
   // Fichas pendentes de envio continuam guardadas no aparelho e são
   // reenviadas depois do novo login.
   let sessaoExpiradaAvisada = false;
-  function tratarSessaoExpirada() {
+  async function tratarSessaoExpirada() {
     if (sessaoExpiradaAvisada) return;
     sessaoExpiradaAvisada = true;
     sessionStorage.removeItem('venko_session');
-    alert('Sua sessão expirou. Faça login novamente. (Fichas ainda não enviadas continuam salvas neste aparelho.)');
+    await vkAlert('Faça login novamente. Fichas ainda não enviadas continuam salvas neste aparelho.', { titulo: 'Sua sessão expirou', ok: 'Ir para o login' });
     window.location.href = 'login.html';
   }
 
@@ -826,6 +895,10 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
       const isMenuItem = el.classList.contains('mais-menu-item');
       el.style.display = session.role === 'admin' ? (isMenuItem ? 'flex' : 'block') : 'none';
     });
+    // Barra de baixo por perfil: vendedor ou admin
+    document.querySelectorAll('#bottom-nav [data-perfil]').forEach(el => {
+      el.style.display = el.dataset.perfil === (session.role === 'admin' ? 'admin' : 'vendedor') ? '' : 'none';
+    });
     if (session.role === 'admin') preencherSelectsVendedor();
     document.getElementById('vendedor').value = session.name;
 
@@ -922,16 +995,26 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     mudarAba(tab);
   }
 
-  function mudarAba(aba) {
+  const ABAS_ADMIN = ['todas','usuarios','logins','painel'];
+  let _rotaIniciada = false;
+  function mudarAba(aba, deHistorico) {
+    if (!document.getElementById('page-' + aba)) aba = 'formulario';
+    if (ABAS_ADMIN.includes(aba) && session && session.role !== 'admin') aba = 'formulario';
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const pageEl = document.getElementById('page-' + aba);
     if (pageEl) pageEl.classList.add('active');
 
     document.querySelectorAll('.bn-item[data-tab]').forEach(b => b.classList.remove('active'));
     const btnMais = document.getElementById('bn-mais');
-    const bnBtn = document.querySelector('.bn-item[data-tab="' + aba + '"]');
-    if (bnBtn) { bnBtn.classList.add('active'); btnMais?.classList.remove('active'); }
+    const bnBtns = document.querySelectorAll('.bn-item[data-tab="' + aba + '"]');
+    if (bnBtns.length) { bnBtns.forEach(b => b.classList.add('active')); btnMais?.classList.remove('active'); }
     else { btnMais?.classList.add('active'); }
+
+    // Histórico do navegador: o botão voltar do celular volta para a tela anterior
+    if (_rotaIniciada && !deHistorico) {
+      const atual = (history.state && history.state.aba) || '';
+      if (atual !== aba) { try { history.pushState({ aba }, '', '#' + aba); } catch (e) {} }
+    }
 
     if (aba === 'historico')  renderTabelaMinhas();
     if (aba === 'dashboard')  { renderDashboard(); renderMetas(); }
@@ -943,6 +1026,21 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRo3WixS8Lg_FycKV53
     if (aba === 'painel')     renderPainel();
 
     window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // Rotas por #hash + botão voltar
+  function iniciarRotas() {
+    const ok = a => a && document.getElementById('page-' + a) && !(ABAS_ADMIN.includes(a) && session.role !== 'admin');
+    const hash = (location.hash || '').replace('#', '');
+    const inicial = ok(hash) ? hash : 'formulario';
+    try { history.replaceState({ aba: inicial }, '', '#' + inicial); } catch (e) {}
+    _rotaIniciada = true;
+    mudarAba(inicial, true);
+    window.addEventListener('popstate', e => {
+      const a = (e.state && e.state.aba) || (location.hash || '').replace('#', '') || 'formulario';
+      document.getElementById('modal-mais-overlay')?.classList.remove('show');
+      mudarAba(ok(a) ? a : 'formulario', true);
+    });
   }
 
   function abrirMaisMenu() {
@@ -1318,9 +1416,9 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   // A confirmação só aparece se houver algo digitado — limpar uma
   // ficha já vazia não precisa perguntar nada.
   // ══════════════════════════════════════════════════════════════
-  function limparFichaGeral() {
+  async function limparFichaGeral() {
     const temDados = ['nome','cpf','cnpj','celular','rua','mensalidade','obs'].some(id => vl(id));
-    if (temDados && !confirm('Limpar todos os campos desta ficha? Os dados não enviados serão perdidos.')) return;
+    if (temDados && !(await vkConfirm('Os dados não enviados serão perdidos.', { titulo: 'Limpar todos os campos desta ficha?', ok: 'Limpar', perigo: true }))) return;
     limpar();
     showToast('🗑 Ficha limpa', 'info');
   }
@@ -1450,6 +1548,11 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       (buscaNum && (f.cnpj||'').replace(/\D/g,'').includes(buscaNum))
     );
     document.getElementById('badge-minhas').textContent = lista.length;
+    const agora = new Date();
+    const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const doMes = lista.filter(f => { const d = parseDataCadastro(f.data_cadastro); return d && d.getFullYear() === agora.getFullYear() && d.getMonth() === agora.getMonth(); }).length;
+    const cab = document.getElementById('minhas-cabecalho');
+    if (cab) cab.textContent = `${meses[agora.getMonth()]} · ${doMes} ${doMes === 1 ? 'ficha' : 'fichas'}`;
     renderTabela(lista, 'tabela-minhas', false);
   }
 
@@ -1505,6 +1608,13 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
         f.portabilidade ? '<span style="color:#000000">↔</span> '+f.portabilidade : ''
       ].filter(Boolean).join('<br>') || '—';
 
+      const resumoPlano = [
+        f.plano_banda ? f.plano_banda + (f.plano_mesh ? ' + Mesh ' + f.plano_mesh : '') : '',
+        f.plano_pos ? 'Pós ' + f.plano_pos : '',
+        f.plano_controle ? 'Controle ' + f.plano_controle : '',
+        f.plano_tv ? 'TV ' + f.plano_tv : ''
+      ].filter(Boolean).join(' + ');
+
       const statusCell = isAdmin
         ? `<select class="status-select" onchange="alterarStatus(${f.id},this.value,this)">
             ${['Agendada','Instalada','Pendente','Cancelada'].map(s =>
@@ -1519,6 +1629,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       return `<tr>
         <td data-l="#">${lista.length - i}</td>
         <td class="td-nome" data-l="Nome">${f.nome}</td>
+        <td class="td-resumo" data-l="Plano">${agEsc(resumoPlano) || '—'}</td>
         ${isAdmin ? `<td data-l="Vendedor">${f.vendedor||'—'}</td>` : ''}
         <td data-l="Telefone">${f.celular}${f.tel1_whatsapp === 'SIM' ? ' 💬' : ''}${f.tel1_sms === 'SIM' ? ' ✉️' : ''}</td>
         <td data-l="Cidade">${f.cidade}</td>
@@ -1703,7 +1814,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
       showToast('⚠️ Apenas administradores podem excluir fichas.', 'warning');
       return;
     }
-    if (!confirm('Excluir esta ficha da planilha para TODOS os usuários? Esta ação não pode ser desfeita.')) return;
+    if (!(await vkConfirm('Ela será removida da planilha para TODOS os usuários. Esta ação não pode ser desfeita.', { titulo: 'Excluir esta ficha?', ok: 'Excluir', perigo: true }))) return;
 
     showToast('🗑 Excluindo da planilha...', 'info', 2500);
 
@@ -1792,7 +1903,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   // ══════════════════════════════════════════════════════════════
   // FILTRO DE PERÍODO DO DASHBOARD
   // ══════════════════════════════════════════════════════════════
-  let filtroPeriodo = 'total';           // 'hoje' | '7dias' | 'mes' | 'total' | 'custom'
+  let filtroPeriodo = 'mes';           // 'hoje' | '7dias' | 'mes' | 'total' | 'custom'
   let periodoCustomDe  = null;           // Date (00:00) quando filtroPeriodo === 'custom'
   let periodoCustomAte = null;           // Date (23:59:59) quando filtroPeriodo === 'custom'
 
@@ -1864,6 +1975,13 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   // Dado um range { inicio, fim }, devolve o range imediatamente anterior
   // com a MESMA duração — usado para calcular a comparação (↑/↓ vs período anterior).
   function getRangeAnterior(range) {
+    // "Este mês": compara com os mesmos dias do mês passado (1º até o mesmo dia)
+    if (filtroPeriodo === 'mes') {
+      const ini = new Date(range.inicio.getFullYear(), range.inicio.getMonth() - 1, 1, 0, 0, 0, 0);
+      const ultimo = new Date(range.inicio.getFullYear(), range.inicio.getMonth(), 0).getDate();
+      const dia = Math.min(range.fim.getDate(), ultimo);
+      return { inicio: ini, fim: new Date(ini.getFullYear(), ini.getMonth(), dia, 23, 59, 59, 999) };
+    }
     const duracaoMs = range.fim.getTime() - range.inicio.getTime();
     const fimAnterior = new Date(range.inicio.getTime() - 1); // 1ms antes do início atual
     const inicioAnterior = new Date(fimAnterior.getTime() - duracaoMs);
@@ -2157,7 +2275,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     html += `<div class="dash-grid">
       <div class="kpi-card verde"><div class="kpi-label">✅ Receita Instalada</div>
         <div class="kpi-value" style="font-size:1.3rem;">${pnMoeda(recInst)}</div>
-        <div class="kpi-sub">${inst.length} instalada(s) no período</div>${trendHtml(recInst, recInstA, comp)}</div>
+        <div class="kpi-sub">${inst.length} instalada(s) no período</div>${trendHtml(recInst, recInstA, comp, true)}</div>
       <div class="kpi-card azul"><div class="kpi-label">⏳ Receita em Andamento</div>
         <div class="kpi-value" style="font-size:1.3rem;">${pnMoeda(recAnd)}</div>
         <div class="kpi-sub">${pend.length} pendente(s) + ${agen.length} agendada(s)</div></div>
@@ -2166,10 +2284,10 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
         <div class="kpi-sub">fichas no período</div>${trendHtml(lista.length, anterior.length, comp)}</div>
       <div class="kpi-card rosa"><div class="kpi-label">🎫 Ticket Médio</div>
         <div class="kpi-value" style="font-size:1.3rem;">${pnMoeda(ticket)}</div>
-        <div class="kpi-sub">receita por venda</div>${trendHtml(ticket, ticketA, comp)}</div>
+        <div class="kpi-sub">receita por venda</div>${trendHtml(ticket, ticketA, comp, true)}</div>
       <div class="kpi-card verde"><div class="kpi-label">🔁 Conversão</div>
         <div class="kpi-value">${conv}%</div>
-        <div class="kpi-sub">instaladas ÷ vendas</div>${trendHtml(conv, convA, comp)}</div>
+        <div class="kpi-sub">instaladas ÷ vendas</div>${trendHtml(conv, convA, comp, 'pp')}</div>
       <div class="kpi-card vermelho"><div class="kpi-label">🚫 Cancelamento</div>
         <div class="kpi-value">${taxaCanc}%</div>
         <div class="kpi-sub">${canc.length} cancelada(s)</div>${trendHtml(canc.length, cancA.length, comp)}</div>
@@ -2358,18 +2476,21 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   // Monta o HTML de tendência (↑/↓/=) comparando valor atual vs anterior.
   // Se não há período de comparação (filtro = total) ou o anterior é 0
   // e o atual também é 0, não mostra nada.
-  function trendHtml(atual, anterior, temComparacao) {
+  function trendHtml(atual, anterior, temComparacao, ehMoeda) {
     if (!temComparacao) return '';
-    if (anterior === 0) {
-      if (atual === 0) return '';
-      return `<div class="kpi-trend up">↑ novo (sem base no período anterior)</div>`;
+    const dif = Math.round((atual - anterior) * 100) / 100;
+    if (dif === 0) {
+      if (atual === 0 && anterior === 0) return '';
+      return `<div class="kpi-trend flat">— igual ao período anterior</div>`;
     }
-    const variacao = ((atual - anterior) / anterior) * 100;
-    const arred = Math.round(variacao);
-    if (arred === 0) return `<div class="kpi-trend flat">— igual ao período anterior</div>`;
-    const cls = arred > 0 ? 'up' : 'down';
-    const seta = arred > 0 ? '↑' : '↓';
-    return `<div class="kpi-trend ${cls}">${seta} ${Math.abs(arred)}% vs período anterior</div>`;
+    const cls = dif > 0 ? 'up' : 'down';
+    const seta = dif > 0 ? '↑' : '↓';
+    const abs = Math.abs(dif);
+    if (ehMoeda === 'pp') return `<div class="kpi-trend ${cls}">${seta} ${abs} p.p. a ${dif > 0 ? 'mais' : 'menos'}</div>`;
+    const valor = ehMoeda ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(abs) : String(abs);
+    const texto = `${valor} a ${dif > 0 ? 'mais' : 'menos'}`;
+    const pct = anterior > 0 ? ` (${Math.round(Math.abs(dif) / anterior * 100)}%)` : '';
+    return `<div class="kpi-trend ${cls}">${seta} ${texto}${pct}</div>`;
   }
 
   function renderDashboard() {
@@ -2429,13 +2550,13 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
         <div class="kpi-label">💰 Receita</div>
         <div class="kpi-value" style="font-size:1.3rem;">${formatarMoeda(valorTotal)}</div>
         <div class="kpi-sub">todas as vendas</div>
-        ${trendHtml(valorTotal, valorTotalAnt, temComparacao)}
+        ${trendHtml(valorTotal, valorTotalAnt, temComparacao, true)}
       </div>
       <div class="kpi-card verde">
         <div class="kpi-label">✅ Receita Instalada</div>
         <div class="kpi-value" style="font-size:1.3rem;">${formatarMoeda(valorConcluido)}</div>
         <div class="kpi-sub">${concluidas} fichas instaladas</div>
-        ${trendHtml(valorConcluido, valorConcluidoAnt, temComparacao)}
+        ${trendHtml(valorConcluido, valorConcluidoAnt, temComparacao, true)}
       </div>
       <div class="kpi-card verde">
         <div class="kpi-label">Instaladas</div>
@@ -2593,7 +2714,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   }
 
   async function removerUsuario(username) {
-    if (!confirm(`Remover o usuário @${username} da planilha? Esta ação não pode ser desfeita.`)) return;
+    if (!(await vkConfirm(`O usuário @${username} será removido da planilha. Esta ação não pode ser desfeita.`, { titulo: 'Remover usuário?', ok: 'Remover', perigo: true }))) return;
     try {
       const dados = await apiPost('deletarUsuario', { username });
       if (dados.status === 'ok') {
@@ -2860,7 +2981,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
 
   async function deletarFalta(id) {
     if (session.role !== 'admin') { showToast('⚠️ Apenas administradores podem excluir.', 'warning'); return; }
-    if (!confirm('Excluir este registro de falta?')) return;
+    if (!(await vkConfirm('Este registro de falta será excluído.', { titulo: 'Excluir falta?', ok: 'Excluir', perigo: true }))) return;
     try {
       const dados = await apiPost('deletarFalta', { id });
       if (dados.status === 'ok') {
@@ -2872,7 +2993,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
   }
   async function deletarAdiantamento(id) {
     if (session.role !== 'admin') { showToast('⚠️ Apenas administradores podem excluir.', 'warning'); return; }
-    if (!confirm('Excluir este registro de adiantamento?')) return;
+    if (!(await vkConfirm('Este registro de adiantamento será excluído.', { titulo: 'Excluir adiantamento?', ok: 'Excluir', perigo: true }))) return;
     try {
       const dados = await apiPost('deletarAdiantamento', { id });
       if (dados.status === 'ok') {
@@ -3614,3 +3735,4 @@ function renderDashboardFaltasAdiantamentos() {
   setTimeout(tentarReenvioAutomatico, 500);   // logo ao abrir (init() já terá rodado)
 
   init();
+  iniciarRotas();
