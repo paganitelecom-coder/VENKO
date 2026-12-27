@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VENKO – Ficha de Vendas</title>
-  <meta name="theme-color" content="#C1272D">
+  <meta name="theme-color" content="#EA580C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Ficha de vendas VENKO — cadastro, precificação e envio de propostas.">
 
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261226-6">
+  <link rel="stylesheet" href="css/styles.css?v=20261227-1">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -21,10 +21,10 @@
        botões "Exportar". Carregar em toda visita atrasava o primeiro
        carregamento pra 100% dos usuários mesmo que quase ninguém exporte.
        Agora é buscado sob demanda pela função carregarXLSX() abaixo. -->
-  <script defer src="js/draft.js?v=20261226-6"></script>
-  <script defer src="js/app.js?v=20261226-6"></script>
-  <script defer src="js/init.js?v=20261226-6"></script>
-  <script defer src="js/simulador.js?v=20261226-6"></script>
+  <script defer src="js/draft.js?v=20261227-1"></script>
+  <script defer src="js/app.js?v=20261227-1"></script>
+  <script defer src="js/init.js?v=20261227-1"></script>
+  <script defer src="js/simulador.js?v=20261227-1"></script>
   <script>
     // Carrega o SheetJS só na primeira vez que o usuário clicar em "Exportar".
     let _xlsxPromise = null;
@@ -284,7 +284,7 @@
     .pn-meta-sub { font-size:.74rem; color:#737373; margin-top:8px; line-height:1.5; }
     .pn-chart { position:relative; display:flex; align-items:flex-end; gap:2px; height:150px; border-bottom:1px solid #e5e5e5; padding-top:8px; }
     .pn-col { flex:1; height:100%; display:flex; align-items:flex-end; min-width:2px; }
-    .pn-bar { width:100%; background:linear-gradient(180deg,#F5A623,#C1272D); border-radius:3px 3px 0 0; min-height:1px; }
+    .pn-bar { width:100%; background:linear-gradient(180deg,#FB923C,#EA580C); border-radius:3px 3px 0 0; min-height:1px; }
     .pn-linha { position:absolute; left:0; right:0; border-top:1.5px dashed; pointer-events:none; }
     .pn-linha span { position:absolute; right:0; top:-16px; font-size:.64rem; font-weight:700; background:#fff; padding:0 4px; }
     .pn-linha.media { border-color:#2563eb; color:#2563eb; }
@@ -361,7 +361,7 @@
     @keyframes ckmFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes ckmPop  { from { transform: scale(.92) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
     @keyframes ckmShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
-    .ckm-box { width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto; background: #fff; color: #111; border-radius: 20px; padding: 20px 18px 16px; border-top: 8px solid #F5A623; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: ckmPop .22s ease; }
+    .ckm-box { width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto; background: #fff; color: #111; border-radius: 20px; padding: 20px 18px 16px; border-top: 8px solid #FB923C; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: ckmPop .22s ease; }
     .ckm-topo { text-align: center; }
     .ckm-ico { font-size: 2.6rem; line-height: 1; }
     .ckm-titulo { font-size: 1.4rem; font-weight: 800; margin: 6px 0 2px; letter-spacing: .02em; outline: none; }
@@ -372,7 +372,7 @@
     .ckm-item.pendente { border-color: #ef4444; background: #fef2f2; animation: ckmShake .4s; }
     .ckm-q { display: flex; gap: 10px; align-items: flex-start; font-size: 1.14rem; font-weight: 800; line-height: 1.3; }
     .ckm-n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; font-size: .9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-    .ckm-det { margin: 8px 0 0 38px; font-size: 1.02rem; font-weight: 700; color: #C1272D; word-break: break-word; line-height: 1.4; }
+    .ckm-det { margin: 8px 0 0 38px; font-size: 1.02rem; font-weight: 700; color: #C2410C; word-break: break-word; line-height: 1.4; }
     .ckm-resp { display: flex; gap: 10px; margin-top: 12px; }
     .ckm-btn { flex: 1; min-height: 56px; border-radius: 14px; border: 2.5px solid #d4d4d4; background: #fff; color: #111; font-size: 1.15rem; font-weight: 800; font-family: inherit; cursor: pointer; }
     .ckm-btn.sim.ativo { background: #16a34a; border-color: #16a34a; color: #fff; }
@@ -389,7 +389,7 @@
     body.dark-mode .ckm-box { background: #1c1c1e; color: #f5f5f5; }
     body.dark-mode .ckm-sub { color: #bbb; }
     body.dark-mode .ckm-item { border-color: #3a3a3c; }
-    body.dark-mode .ckm-item.pendente { background: #3a1d1d; }
+    body.dark-mode .ckm-item.pendente { background: #3a2316; }
     body.dark-mode .ckm-det { color: #fbbf24; }
     body.dark-mode .ckm-n { background: #f5f5f5; color: #111; }
     body.dark-mode .ckm-btn, body.dark-mode .ckm-voltar, body.dark-mode .ckm-tec input { background: #2c2c2e; color: #f5f5f5; border-color: #555; }
@@ -446,7 +446,7 @@
     }
 
     /* ═══ ETAPA 3 — NOVA FICHA (visual novo; só CSS, nenhuma regra/ID alterado) ═══ */
-    #page-formulario { --nf-borda:#E7E4E0; --nf-fundo:#F6F5F3; --nf-sel-bg:#FDF1F1; --nf-sel:#C1272D; --nf-sel-tx:#7A1519; }
+    #page-formulario { --nf-borda:#E7E4E0; --nf-fundo:#F8F8F6; --nf-sel-bg:#FFF1E6; --nf-sel:#EA580C; --nf-sel-tx:#7C2D12; }
     body:not(.dark-mode) #page-formulario { background: var(--nf-fundo); }
 
     /* Indicador de etapas: 4 barras de progresso */
@@ -493,9 +493,9 @@
     #page-formulario .plano-pills .pill-btn.ativo {
       background: var(--nf-sel-bg); border: 2px solid var(--nf-sel); color: var(--nf-sel-tx); box-shadow: none;
     }
-    body.dark-mode #page-formulario .plano-pills .pill-btn.ativo { background: #3a1a1c; color: #fff; border-color: #C1272D; }
-    #page-formulario #row-promo-natal { background: var(--nf-sel-bg); border: 1px solid #F3CFD0; border-radius: 14px; padding: 12px; }
-    body.dark-mode #page-formulario #row-promo-natal { background: #2a1a1b; border-color: #5a2a2d; }
+    body.dark-mode #page-formulario .plano-pills .pill-btn.ativo { background: #3a2012; color: #fff; border-color: #EA580C; }
+    #page-formulario #row-promo-natal { background: var(--nf-sel-bg); border: 1px solid #FDBA74; border-radius: 14px; padding: 12px; }
+    body.dark-mode #page-formulario #row-promo-natal { background: #2b1c12; border-color: #5a3318; }
     #page-formulario #row-promo-natal .pill-btn { font-size: 1rem !important; }
     #page-formulario [style*="font-size:.68rem"] { font-size: .78rem !important; }
 
@@ -505,9 +505,9 @@
       box-shadow: 0 -6px 20px rgba(0,0,0,.06); padding: 10px 12px; margin: 8px 0 12px; gap: 10px;
     }
     #page-formulario .btn-wizard-voltar { flex: 0 0 96px; border-radius: 14px; border: 1.5px solid #D6D1CB; font-weight: 600; font-size: 1rem; min-height: 52px; }
-    #page-formulario .btn-wizard-avancar { background: #C1272D; border-radius: 14px; font-size: 1rem; min-height: 52px; box-shadow: none; }
-    #page-formulario .btn-wizard-avancar:active { background: #9E1F24; }
-    #page-formulario #btn-enviar { background: #C1272D; border-radius: 14px; min-height: 52px; box-shadow: none; }
+    #page-formulario .btn-wizard-avancar { background: #EA580C; border-radius: 14px; font-size: 1rem; min-height: 52px; box-shadow: none; }
+    #page-formulario .btn-wizard-avancar:active { background: #C2410C; }
+    #page-formulario #btn-enviar { background: #EA580C; border-radius: 14px; min-height: 52px; box-shadow: none; }
 
     /* Total do plano */
     #page-formulario .plano-total { border: 1px solid var(--nf-borda); border-radius: 14px; box-shadow: 0 -6px 20px rgba(0,0,0,.08); }
@@ -518,11 +518,11 @@
     #toast:empty { display: none !important; } /* aviso vazio não aparece (era a tarja preta) */
 
     /* ═══ ETAPA 3 (parte 2) — demais telas: visual novo, só CSS ═══ */
-    body:not(.dark-mode) { background: #F6F5F3; }
+    body:not(.dark-mode) { background: #F8F8F6; }
     .topbar { border-bottom: 1px solid #E7E4E0; }
     .bottom-nav { border-top: 1px solid #E7E4E0; box-shadow: 0 -6px 20px rgba(0,0,0,.05); }
     .bn-label { font-size: .75rem; font-weight: 600; }
-    .bn-item.active, .bn-item.active .bn-label { color: #C1272D; }
+    .bn-item.active, .bn-item.active .bn-label { color: #C2410C; }
 
     /* Títulos de página */
     .page-header h1 { font-size: 1.45rem; font-weight: 800; }
@@ -542,7 +542,7 @@
       border: 1px solid #D6D1CB; background: var(--white); color: var(--text);
       font-size: .88rem; font-weight: 600; white-space: nowrap;
     }
-    .filtro-btn.ativo, .periodo-btn.ativo { background: #1A1A1A; border-color: #1A1A1A; color: #fff; font-weight: 700; }
+    .filtro-btn.ativo, .periodo-btn.ativo { background: #1F2937; border-color: #1F2937; color: #fff; font-weight: 700; }
     body.dark-mode .filtro-btn.ativo, body.dark-mode .periodo-btn.ativo { background: #F5F5F5; color: #111; border-color: #F5F5F5; }
     .info-sheets { font-size: .78rem; background: transparent; border: 0; padding: 4px 2px; color: var(--muted); }
 
@@ -576,7 +576,7 @@
     /* Resumo da Revisão (etapa 4) */
     .resumo-bloco { border: 1px solid #E7E4E0; border-radius: 14px; box-shadow: none; padding: 14px; }
     .resumo-bloco-header { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-    .resumo-editar { color: #C1272D; font-size: .85rem; min-height: 44px; padding: 0 4px; }
+    .resumo-editar { color: #C2410C; font-size: .85rem; min-height: 44px; padding: 0 4px; }
     .resumo-linha { font-size: .9rem; padding: 6px 0; }
     .resumo-linha.resumo-valor strong { color: #166534; }
 
@@ -589,16 +589,16 @@
     }
     .ckm-box::before { content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #D6D1CB; }
     .ckm-titulo { font-size: 1.4rem; }
-    .ckm-prog { color: #C1272D; }
+    .ckm-prog { color: #C2410C; }
     .ckm-prog.ok { color: #15803D; }
     .ckm-item { border: 1px solid #E7E4E0; border-radius: 14px; }
-    .ckm-item.pendente { border: 2px solid #C1272D; background: #FDF1F1; }
-    .ckm-n { background: #C1272D; }
+    .ckm-item.pendente { border: 2px solid #EA580C; background: #FFF1E6; }
+    .ckm-n { background: #EA580C; }
     .ckm-btn { border: 1.5px solid #D6D1CB; border-radius: 14px; }
     .ckm-btn.sim.ativo { background: #15803D; border-color: #15803D; }
     .ckm-confirmar { border-radius: 14px; }
     .ckm-confirmar.pronto { background: #15803D; box-shadow: none; }
-    body.dark-mode .ckm-item.pendente { background: #3a1d1d; }
+    body.dark-mode .ckm-item.pendente { background: #3a2316; }
     @media (min-width: 821px) {
       .ckm-overlay { align-items: center; padding: 14px; }
       .ckm-box { border-radius: 24px; }
@@ -606,7 +606,7 @@
     }
 
     /* Atalhos e mini-resumo do topo do formulário: neutros */
-    .btn-atalho, .btn-atalho[class] { background: #fff !important; color: #1A1A1A !important; border: 1px solid #E7E4E0 !important; box-shadow: none !important; border-radius: 14px; min-height: 48px; font-size: .9rem; }
+    .btn-atalho, .btn-atalho[class] { background: #fff !important; color: #1F2937 !important; border: 1px solid #E7E4E0 !important; box-shadow: none !important; border-radius: 14px; min-height: 48px; font-size: .9rem; }
     .mini-resumo-card { border: 1px solid #E7E4E0 !important; border-bottom-width: 1px !important; box-shadow: none !important; border-radius: 14px; }
     /* Lista de fichas (Minhas vendas / Todas) como cartões no celular */
     @media (max-width: 820px) {
@@ -645,7 +645,7 @@
     .resumo-card-grande { font-size: 1.05rem; font-weight: 600; margin-top: 4px; word-break: break-word; }
     .resumo-card-pequeno { font-size: .88rem; color: var(--muted); margin-top: 2px; }
     .resumo-detalhes { margin: 4px 0 14px; }
-    .resumo-detalhes > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .9rem; font-weight: 700; color: #C1272D; list-style: none; }
+    .resumo-detalhes > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .9rem; font-weight: 700; color: #C2410C; list-style: none; }
     .resumo-detalhes > summary::-webkit-details-marker { display: none; }
     .resumo-detalhes > summary::after { content: ' ▾'; }
     .resumo-detalhes[open] > summary::after { content: ' ▴'; }
@@ -656,17 +656,17 @@
     .ckm-segs { display: flex; gap: 6px; margin-top: 8px; }
     .ckm-segs span { flex: 1; height: 5px; border-radius: 3px; background: #E7E4E0; }
     .ckm-segs span.feito { background: #15803D; }
-    .ckm-segs span.atual { background: #C1272D; }
+    .ckm-segs span.atual { background: #EA580C; }
     .ckm-item { display: none; border: 0; padding: 0; margin-top: 18px; }
     .ckm-item.atual { display: block; }
-    .ckm-item.pendente { border: 2px solid #C1272D; border-radius: 14px; padding: 12px; background: #FDF1F1; }
+    .ckm-item.pendente { border: 2px solid #EA580C; border-radius: 14px; padding: 12px; background: #FFF1E6; }
     .ckm-n { display: none; }
     .ckm-q { font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
-    .ckm-det { margin: 12px 0 0; padding: 12px 14px; background: #F6F5F3; border-radius: 14px; color: var(--text); font-size: 1.05rem; font-weight: 600; }
+    .ckm-det { margin: 12px 0 0; padding: 12px 14px; background: #F8F8F6; border-radius: 14px; color: var(--text); font-size: 1.05rem; font-weight: 600; }
     body.dark-mode .ckm-det { background: #2c2c2e; color: #f5f5f5; }
     .ckm-btn { min-height: 60px; font-size: 1.1rem; }
-    .ckm-btn.nao.ativo { background: #C1272D; border-color: #C1272D; }
-    .ckm-prox { width: 100%; margin-top: 14px; min-height: 52px; border: 0; border-radius: 14px; background: #1A1A1A; color: #fff; font-size: 1.05rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .ckm-btn.nao.ativo { background: #EA580C; border-color: #EA580C; }
+    .ckm-prox { width: 100%; margin-top: 14px; min-height: 52px; border: 0; border-radius: 14px; background: #1F2937; color: #fff; font-size: 1.05rem; font-weight: 700; font-family: inherit; cursor: pointer; }
     body.dark-mode .ckm-prox { background: #f5f5f5; color: #111; }
     #page-formulario #btn-enviar { box-shadow: 0 -14px 0 8px var(--nf-fundo); }
     body.dark-mode #page-formulario #btn-enviar { box-shadow: none; }
@@ -681,8 +681,8 @@
     }
     .ag-chip span { font-size: .75rem; color: var(--muted); text-transform: capitalize; }
     .ag-chip b { font-size: 1.05rem; font-weight: 700; }
-    .ag-chip.alerta b { color: #C1272D; }
-    .ag-chip.ativo { background: #C1272D; border-color: #C1272D; color: #fff; }
+    .ag-chip.alerta b { color: #C2410C; }
+    .ag-chip.ativo { background: #EA580C; border-color: #EA580C; color: #fff; }
     .ag-chip.ativo span { color: #fff; }
     .ag-chip.ativo b { font-weight: 800; color: #fff; }
     .ag-card { display: block; }
@@ -696,7 +696,7 @@
       flex: 1; min-height: 44px; border: 1.5px solid #D6D1CB; border-radius: 12px; background: var(--white); color: var(--text);
       display: flex; align-items: center; justify-content: center; font-size: .88rem; font-weight: 600; text-decoration: none;
     }
-    .ag-b.rota { background: #C1272D; border-color: #C1272D; color: #fff; font-weight: 700; }
+    .ag-b.rota { background: #EA580C; border-color: #EA580C; color: #fff; font-weight: 700; }
     .ag-b.off { opacity: .4; }
     .ag-card .ag-acoes { justify-content: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px solid #EDEDED; }
     .ag-periodo { margin: 14px 0 8px; text-transform: uppercase; }
@@ -720,7 +720,7 @@
     .filtro-n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: #F1EFEC; font-size: .75rem; font-weight: 800; text-align: center; }
     .filtro-btn.ativo .filtro-n { background: rgba(255,255,255,.25); color: #fff; }
     body.dark-mode .filtro-btn.ativo .filtro-n { background: rgba(0,0,0,.15); color: #111; }
-    .btn-contrato { min-height: 40px; padding: 0 12px; border: 1.5px dashed #C1272D; border-radius: 10px; background: transparent; color: #C1272D; font-size: .8rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .btn-contrato { min-height: 40px; padding: 0 12px; border: 1.5px dashed #EA580C; border-radius: 10px; background: transparent; color: #C2410C; font-size: .8rem; font-weight: 700; font-family: inherit; cursor: pointer; }
     .btn-contrato.tem { border: 1.5px solid #D6D1CB; color: var(--text); }
   </style>
 </head>
@@ -2021,14 +2021,14 @@
        2) version.json
        3) sw.js: const VERSAO
      Dica: "localizar e substituir" do número antigo pelo novo
-     (ex.: 20261226-6 → 20261218-1) no index.html, version.json e sw.js.
+     (ex.: 20261227-1 → 20261218-1) no index.html, version.json e sw.js.
      O app confere o version.json ao abrir, a cada 5 min, ao voltar para
      a tela e ao voltar a internet; se for diferente, mostra o aviso.
      Nunca recarrega sozinho (não perde ficha em preenchimento).
      ════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
-  const VERSAO_APP = '20261226-6';
+  const VERSAO_APP = '20261227-1';
   window.VERSAO_APP = VERSAO_APP;
   let novaVersao = null;
 
@@ -2099,4 +2099,4 @@
 </script>
 
 </body>
-</html>
+</html>

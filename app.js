@@ -1415,6 +1415,15 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     document.getElementById('badge-todas').textContent  = fichas.length;
   }
 
+  // Abre a edição da ficha (admin) já no campo Contrato — usa o mesmo caminho seguro do ✏️.
+  function editarContrato(id) {
+    editarFichaAdmin(id);
+    setTimeout(() => {
+      const c = document.getElementById('contrato');
+      if (c) { try { c.scrollIntoView({ block: 'center' }); } catch (e) {} c.focus(); }
+    }, 450);
+  }
+
   function filtrar(status, ctx, btn) {
     if (ctx === 'minhas') { filtroMinhas = status; renderTabelaMinhas(); }
     else { filtroTodas = status; renderTabelaTodas(); }
@@ -1448,7 +1457,15 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
     const busca = (document.getElementById('busca-todas')?.value||'').toLowerCase().trim();
     const buscaNum = busca.replace(/\D/g,'');
     let lista = [...fichas];
-    if (filtroTodas !== 'todos') lista = lista.filter(f => f.status === filtroTodas);
+    // Filtros rápidos do admin (contagem sempre sobre todas as fichas, sem a busca)
+    const semData = f => f.status === 'Agendada' && !String(f.data_instalacao || '').trim();
+    const semContrato = f => f.status !== 'Cancelada' && !String(f.contrato || '').trim();
+    const nSD = document.getElementById('n-semdata'), nSC = document.getElementById('n-semcontrato');
+    if (nSD) nSD.textContent = fichas.filter(semData).length;
+    if (nSC) nSC.textContent = fichas.filter(semContrato).length;
+    if (filtroTodas === '__semdata') lista = lista.filter(semData);
+    else if (filtroTodas === '__semcontrato') lista = lista.filter(semContrato);
+    else if (filtroTodas !== 'todos') lista = lista.filter(f => f.status === filtroTodas);
     if (busca) lista = lista.filter(f =>
       (f.nome||'').toLowerCase().includes(busca) ||
       (buscaNum && (f.cpf||'').replace(/\D/g,'').includes(buscaNum)) ||
@@ -1517,6 +1534,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
           : ([f.data_instalacao, f.periodo].filter(Boolean).join(' • ') || '—')}</td>
         <td data-l="Status">${statusCell}</td>
         <td class="td-local" data-l="Local">${localCell}</td>
+        ${isAdmin ? `<td data-l="Contrato"><button type="button" class="btn-contrato${f.contrato ? ' tem' : ''}" onclick="editarContrato(${f.id})" title="${f.contrato ? 'Editar contrato' : 'Adicionar contrato'}">${f.contrato ? agEsc(f.contrato) : '+ Adicionar'}</button></td>` : ''}
         ${isAdmin ? `<td data-l="Checklist">${ckCell}</td>` : ''}
         <td data-l="Cadastro">${f.data_cadastro}</td>
         <td style="white-space:nowrap" data-l="Ações">
@@ -1534,7 +1552,7 @@ Periodo de Instalacao: ${fichaAtual.periodo}${fichaAtual.obs ? '\n\nOBSERVAÇÕE
         <th>#</th><th>Nome</th>${isAdmin ? '<th>Vendedor</th>' : ''}
         <th>Tel. Contato</th><th>Cidade</th><th>🌐 Banda</th><th>📱 Móvel</th>
         <th>📺 TV</th><th>Valor</th><th>Instalação</th>
-        <th>Status</th><th>Local</th>${isAdmin ? '<th>Checklist</th>' : ''}<th>Data</th><th></th>
+        <th>Status</th><th>Local</th>${isAdmin ? '<th>Contrato</th><th>Checklist</th>' : ''}<th>Data</th><th></th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
@@ -2988,7 +3006,7 @@ function renderDashboardFaltasAdiantamentos() {
     else if (restam <= 0) frase = `<b>Faltam ${formatarMoedaMetas(falta)}.</b> Não há mais dias úteis no período.`;
     else frase = `<b>Faltam ${formatarMoedaMetas(falta)}.</b> Para chegar lá, são ${formatarMoedaMetas(falta / restam)} por dia útil nos próximos ${restam} dias úteis.`;
     const R = 34, C = 2 * Math.PI * R, cheio = Math.min(Math.max(pct, 0), 100);
-    const cor = pct >= 100 ? '#15803D' : '#C1272D';
+    const cor = pct >= 100 ? '#15803D' : '#EA580C';
     return `<div class="meta-card" style="grid-column:1/-1;">
       <div class="meta-topo">
         <svg class="meta-anel" viewBox="0 0 80 80" width="84" height="84" role="img" aria-label="${pct}% da meta">
